@@ -1,0 +1,6 @@
+{
+  "name": "PowerGain Supplements Store",
+  "description": "Complete business management, smart POS billing, GST invoicing, inventory, customer ledger, supplier purchases, and financial reporting system for PowerGain Supplements Store in Guwahati, Assam.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

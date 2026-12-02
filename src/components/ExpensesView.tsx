@@ -1,0 +1,412 @@
+import { useMemo, useState, type FormEvent } from 'react';
+import { Plus, Trash2, X } from 'lucide-react';
+import type { Expense, Invoice, UserRole } from '../types/store';
+import { apiFetch } from '../utils/api';
+import {
+  calculateProfitSummary,
+  EXPENSE_CATEGORIES,
+  formatINR,
+} from '../utils/billingMath';
+
+interface ExpensesViewProps {
+  expenses: Expense[];
+  invoices: Invoice[];
+  userRole: UserRole;
+  onRefresh: () => void;
+}
+
+export function ExpensesView({
+  expenses,
+  invoices,
+  userRole,
+  onRefresh,
+}: ExpensesViewProps) {
+  const [catFilter, setCatFilter] = useState('All');
+  const [showAdd, setShowAdd] = useState(false);
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
+  const [amount, setAmount] = useState('');
+  const [expenseDate, setExpenseDate] = useState(
+    new Date().toISOString().slice(0, 10)
+  );
+  const [paymentMethod, setPaymentMethod] = useState('Cash');
+  const [notes, setNotes] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const profitWindows = useMemo(() => {
+    const now = new Date();
+    const todayStr = now.toISOString().slice(0, 10);
+    const weekAgo = new Date(now.getTime() - 6 * 86400000)
+      .toISOString()
+      .slice(0, 10);
+    const monthPrefix = todayStr.slice(0, 7);
+
+    const calcWindow = (predicate: (dateStr: string) => boolean) => {
+      let grossSales = 0;
+      let taxCollected = 0;
+      let costOfGoods = 0;
+      let operatingExpenses = 0;
+
+      for (const inv of invoices) {
+        const d = inv.createdAt.slice(0, 10);
+        if (predicate(d)) {
+          grossSales += parseFloat(inv.totalAmount);
+          taxCollected += parseFloat(inv.totalTax);
+          costOfGoods += parseFloat(inv.totalCost);
+        }
+      }
+      for (const exp of expenses) {
+        if (predicate(exp.expenseDate)) {
+          operatingExpenses += parseFloat(exp.amount);
+        }
+      }
+
+      return calculateProfitSummary({
+        grossSales,
+        taxCollected,
+        costOfGoods,
+        operatingExpenses,
+      });
+    };
+
+    return {
+      daily: calcWindow((d) => d === todayStr),
+      weekly: calcWindow((d) => d >= weekAgo && d <= todayStr),
+      monthly: calcWindow((d) => d.startsWith(monthPrefix)),
+    };
+  }, [invoices, expenses]);
+
+  const filteredExpenses = useMemo(() => {
+    if (catFilter === 'All') return expenses;
+    return expenses.filter((e) => e.category === catFilter);
+  }, [expenses, catFilter]);
+
+  async function handleCreateExpense(e: FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    try {
+      await apiFetch('/api/expenses', {
+        method: 'POST',
+        body: JSON.stringify({
+          title,
+          category,
+          amount: Number(amount),
+          expenseDate,
+          paymentMethod,
+          notes,
+        }),
+      });
+      setShowAdd(false);
+      setTitle('');
+      setAmount('');
+      setNotes('');
+      onRefresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save expense.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDeleteExpense(id: number) {
+    setError(null);
+    try {
+      await apiFetch(`/api/expenses/${id}`, { method: 'DELETE' });
+      onRefresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete expense.');
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-[var(--pg-text)] tracking-tight">
+            Expenses &amp; Profit Management
+          </h1>
+          <p className="text-xs text-[var(--pg-muted)] mt-0.5">
+            Track shop rent, electricity, transport &amp; real net profit after COGS
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowAdd(true)}
+          className="px-4 py-2.5 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] text-[var(--pg-accent-fg)] text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap shrink-0"
+        >
+          <Plus className="w-4 h-4" />
+          Record Expense
+        </button>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="px-4 py-2.5 rounded-lg bg-[var(--pg-alert-bg)] border border-[var(--pg-alert-border)] text-[var(--pg-alert-text)] text-xs flex items-center justify-between"
+        >
+          <span>{error}</span>
+          <button type="button" onClick={() => setError(null)} aria-label="Dismiss error">
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Daily, Weekly, Monthly Profit Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {(
+          [
+            { label: "Today's Profit Report", data: profitWindows.daily },
+            { label: 'Last 7 Days Profit Report', data: profitWindows.weekly },
+            { label: 'Monthly Profit Report', data: profitWindows.monthly },
+          ] as const
+        ).map((card) => (
+          <div
+            key={card.label}
+            className="p-5 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)] space-y-3"
+          >
+            <div className="text-xs font-medium text-[var(--pg-muted)]">{card.label}</div>
+            <div
+              className={`font-mono text-2xl font-bold tabular-nums ${
+                card.data.netProfit >= 0 ? 'text-[var(--pg-positive)]' : 'text-[var(--pg-danger)]'
+              }`}
+            >
+              {formatINR(card.data.netProfit)}
+            </div>
+            <div className="pt-2 border-t border-[var(--pg-border)] space-y-1 text-xs font-mono tabular-nums">
+              <div className="flex justify-between text-[var(--pg-muted)]">
+                <span className="font-sans">Net Revenue (Excl. GST)</span>
+                <span className="text-[var(--pg-text)]">{formatINR(card.data.netRevenue)}</span>
+              </div>
+              <div className="flex justify-between text-[var(--pg-muted)]">
+                <span className="font-sans">Cost of Goods (COGS)</span>
+                <span className="text-[var(--pg-text-2)]">-{formatINR(card.data.costOfGoods)}</span>
+              </div>
+              <div className="flex justify-between text-[var(--pg-muted)]">
+                <span className="font-sans">Operating Expenses</span>
+                <span className="text-[var(--pg-warn)]">
+                  -{formatINR(card.data.operatingExpenses)}
+                </span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Category Filter */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        {['All', ...EXPENSE_CATEGORIES].map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            onClick={() => setCatFilter(cat)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              catFilter === cat
+                ? 'bg-[var(--pg-accent)] text-[var(--pg-accent-fg)] font-semibold'
+                : 'bg-[var(--pg-surface)] text-[var(--pg-text-2)] hover:text-[var(--pg-text)] border border-[var(--pg-border)]'
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* Expenses Table */}
+      <div className="rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)] overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-[var(--pg-border)] bg-[var(--pg-sidebar)] text-[var(--pg-muted)]">
+                <th className="py-3 px-4 font-medium">Date</th>
+                <th className="py-3 px-3 font-medium">Expense Title</th>
+                <th className="py-3 px-3 font-medium">Category</th>
+                <th className="py-3 px-3 font-medium">Method</th>
+                <th className="py-3 px-3 font-medium text-right">Amount</th>
+                {userRole === 'admin' && (
+                  <th className="py-3 px-4 font-medium text-right">Action</th>
+                )}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--pg-border)]">
+              {filteredExpenses.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={userRole === 'admin' ? 6 : 5}
+                    className="py-12 text-center text-[var(--pg-muted)]"
+                  >
+                    No expenses recorded for this category.
+                  </td>
+                </tr>
+              ) : (
+                filteredExpenses.map((exp) => (
+                  <tr key={exp.id} className="hover:bg-[var(--pg-hover)]">
+                    <td className="py-3 px-4 font-mono text-[var(--pg-text-2)]">
+                      {exp.expenseDate}
+                    </td>
+                    <td className="py-3 px-3">
+                      <div className="font-medium text-[var(--pg-text)]">{exp.title}</div>
+                      {exp.notes && (
+                        <div className="text-[11px] text-[var(--pg-muted)]">{exp.notes}</div>
+                      )}
+                    </td>
+                    <td className="py-3 px-3 text-[var(--pg-text-2)]">{exp.category}</td>
+                    <td className="py-3 px-3 text-[var(--pg-muted)]">{exp.paymentMethod}</td>
+                    <td className="py-3 px-3 text-right font-mono font-semibold text-[var(--pg-warn)] tabular-nums">
+                      {formatINR(exp.amount)}
+                    </td>
+                    {userRole === 'admin' && (
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteExpense(exp.id)}
+                          aria-label={`Delete expense ${exp.title}`}
+                          className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-[var(--pg-muted)] hover:text-[var(--pg-danger)]"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Add Expense Modal */}
+      {showAdd && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Record Expense"
+        >
+          <form
+            onSubmit={handleCreateExpense}
+            className="w-full max-w-md bg-[var(--pg-surface)] border border-[var(--pg-border)] rounded-xl p-6 space-y-3.5 text-xs shadow-xl"
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-[var(--pg-border)]">
+              <h2 className="font-display text-base font-semibold text-[var(--pg-text)]">
+                Record Store Expense
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowAdd(false)}
+                aria-label="Close expense modal"
+              >
+                <X className="w-4 h-4 text-[var(--pg-muted)] hover:text-[var(--pg-text)]" />
+              </button>
+            </div>
+            <div>
+              <label htmlFor="ex-title" className="block text-[var(--pg-text-2)] mb-1">
+                Title / Description
+              </label>
+              <input
+                id="ex-title"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g., Shop Rent or Electricity Bill"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text)] placeholder:text-[var(--pg-muted)]"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="ex-cat" className="block text-[var(--pg-text-2)] mb-1">
+                  Category
+                </label>
+                <select
+                  id="ex-cat"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text)]"
+                >
+                  {EXPENSE_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="ex-amt" className="block text-[var(--pg-text-2)] mb-1">
+                  Amount (₹)
+                </label>
+                <input
+                  id="ex-amt"
+                  type="number"
+                  step="0.01"
+                  min={1}
+                  required
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)]"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="ex-date" className="block text-[var(--pg-text-2)] mb-1">
+                  Date
+                </label>
+                <input
+                  id="ex-date"
+                  type="date"
+                  required
+                  value={expenseDate}
+                  onChange={(e) => setExpenseDate(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)]"
+                />
+              </div>
+              <div>
+                <label htmlFor="ex-mode" className="block text-[var(--pg-text-2)] mb-1">
+                  Payment Method
+                </label>
+                <select
+                  id="ex-mode"
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text)]"
+                >
+                  <option value="Cash">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Card">Card</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label htmlFor="ex-notes" className="block text-[var(--pg-text-2)] mb-1">
+                Notes
+              </label>
+              <input
+                id="ex-notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text)]"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowAdd(false)}
+                className="px-4 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text-2)]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-4 py-2 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] text-[var(--pg-accent-fg)] font-semibold"
+              >
+                {saving ? 'Saving...' : 'Save Expense'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
