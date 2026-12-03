@@ -7,10 +7,11 @@ import {
   IndianRupee,
   Plus,
   Search,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react';
-import type { Customer, CustomerPayment, Invoice } from '../types/store';
+import type { Customer, CustomerPayment, Invoice, UserRole } from '../types/store';
 import { apiFetch } from '../utils/api';
 import { formatINR } from '../utils/billingMath';
 import {
@@ -23,12 +24,14 @@ import {
 
 interface CustomersViewProps {
   customers: Customer[];
+  userRole?: UserRole;
   onRefresh: () => void;
   onInspectInvoice: (invoiceId: number) => void;
 }
 
 export function CustomersView({
   customers,
+  userRole,
   onRefresh,
   onInspectInvoice,
 }: CustomersViewProps) {
@@ -64,6 +67,10 @@ export function CustomersView({
   const [payMethod, setPayMethod] = useState('Cash');
   const [payNotes, setPayNotes] = useState('');
   const [recordingPay, setRecordingPay] = useState(false);
+  const [confirmDeleteInvId, setConfirmDeleteInvId] = useState<number | null>(null);
+  const [deletingInvId, setDeletingInvId] = useState<number | null>(null);
+  const [confirmDeleteCustId, setConfirmDeleteCustId] = useState<number | null>(null);
+  const [deletingCustId, setDeletingCustId] = useState<number | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -203,6 +210,41 @@ export function CustomersView({
     }
   }
 
+  async function handleDeleteLedgerInvoice(invId: number) {
+    if (!ledgerData) return;
+    setDeletingInvId(invId);
+    setError(null);
+    try {
+      await apiFetch(`/api/invoices/${invId}`, { method: 'DELETE' });
+      setConfirmDeleteInvId(null);
+      await openLedger(ledgerData.customer.id);
+      onRefresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete invoice.');
+      setConfirmDeleteInvId(null);
+    } finally {
+      setDeletingInvId(null);
+    }
+  }
+
+  async function handleDeleteCustomer(custId: number) {
+    setDeletingCustId(custId);
+    setError(null);
+    try {
+      await apiFetch(`/api/customers/${custId}`, { method: 'DELETE' });
+      setConfirmDeleteCustId(null);
+      if (ledgerData?.customer.id === custId) {
+        setLedgerData(null);
+      }
+      onRefresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete customer.');
+      setConfirmDeleteCustId(null);
+    } finally {
+      setDeletingCustId(null);
+    }
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -298,16 +340,47 @@ export function CustomersView({
                       >
                         {formatINR(due)}
                       </td>
-                      <td className="py-3 px-4 text-right">
-                        <button
-                          type="button"
-                          onClick={() => openLedger(c.id)}
-                          aria-label={`View ledger for ${c.name}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border)] text-xs text-[var(--pg-text)]"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          Ledger
-                        </button>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openLedger(c.id)}
+                            aria-label={`View ledger for ${c.name}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border)] text-xs text-[var(--pg-text)]"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            Ledger
+                          </button>
+                          {userRole === 'admin' &&
+                            (confirmDeleteCustId === c.id ? (
+                              <div className="inline-flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  disabled={deletingCustId === c.id}
+                                  onClick={() => handleDeleteCustomer(c.id)}
+                                  className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
+                                >
+                                  {deletingCustId === c.id ? '...' : 'Confirm'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteCustId(null)}
+                                  className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
+                                >
+                                  No
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteCustId(c.id)}
+                                aria-label={`Delete customer ${c.name}`}
+                                className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-[var(--pg-muted)] hover:text-[var(--pg-danger)]"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            ))}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -696,6 +769,9 @@ export function CustomersView({
                         <th className="py-2 px-3">Mode</th>
                         <th className="py-2 px-3 text-right">Total</th>
                         <th className="py-2 px-3 text-right">Due</th>
+                        {userRole === 'admin' && (
+                          <th className="py-2 px-3 text-right">Action</th>
+                        )}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--pg-border)] font-mono tabular-nums">
@@ -722,6 +798,39 @@ export function CustomersView({
                           <td className="py-2 px-3 text-right text-[var(--pg-warn)]">
                             {formatINR(inv.balanceDue)}
                           </td>
+                          {userRole === 'admin' && (
+                            <td className="py-2 px-3 text-right font-sans whitespace-nowrap">
+                              {confirmDeleteInvId === inv.id ? (
+                                <div className="inline-flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    disabled={deletingInvId === inv.id}
+                                    onClick={() => handleDeleteLedgerInvoice(inv.id)}
+                                    className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
+                                  >
+                                    {deletingInvId === inv.id ? '...' : 'Confirm'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteInvId(null)}
+                                    className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
+                                  >
+                                    No
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteInvId(inv.id)}
+                                  aria-label={`Delete invoice ${inv.invoiceNumber}`}
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-danger)] font-medium"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                  Delete
+                                </button>
+                              )}
+                            </td>
+                          )}
                         </tr>
                       ))}
                     </tbody>

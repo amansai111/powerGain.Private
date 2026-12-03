@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, ilike, lte, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, ilike, lte, ne, or, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
   customerPayments,
@@ -9,13 +9,16 @@ import {
   products,
   purchaseItems,
   purchases,
+  storeCounters,
   supplierPayments,
   suppliers,
   users,
 } from './schema.ts';
 import {
+  calculateAvailableProfit,
   calculateCartTotals,
   calculateProfitSummary,
+  formatInvoiceNumber,
   getStockAndExpiryStatus,
   type GstType,
 } from '../utils/billingMath.ts';
@@ -88,36 +91,72 @@ export async function listProducts(search?: string, category?: string) {
 
 export async function createProduct(input: {
   name: string;
-  brand: string;
-  category: string;
+  brand?: string;
+  category?: string;
   imageUrl?: string;
-  purchasePrice: number;
-  sellingPrice: number;
-  mrp: number;
-  quantity: number;
+  purchasePrice?: number;
+  sellingPrice?: number;
+  mrp?: number;
+  quantity?: number;
   lowStockThreshold?: number;
-  barcode: string;
-  expiryDate: string;
-  batchNumber: string;
-  gstRate: number;
+  barcode?: string;
+  expiryDate?: string;
+  batchNumber?: string;
+  gstRate?: number;
 }) {
   try {
+    const cleanName = input.name.trim();
+    if (!cleanName) {
+      throw new BusinessError('Product name is required.', 400);
+    }
+    const cleanSelling = Number.isFinite(Number(input.sellingPrice))
+      ? Math.max(0, Number(input.sellingPrice))
+      : 0;
+    const cleanPurchase = Number.isFinite(Number(input.purchasePrice))
+      ? Math.max(0, Number(input.purchasePrice))
+      : 0;
+    const cleanMrp =
+      input.mrp !== undefined && Number.isFinite(Number(input.mrp))
+        ? Math.max(0, Number(input.mrp))
+        : cleanSelling;
+    const cleanQty = Number.isFinite(Number(input.quantity))
+      ? Math.max(0, Math.floor(Number(input.quantity)))
+      : 0;
+    const cleanThreshold = Number.isFinite(Number(input.lowStockThreshold))
+      ? Math.max(1, Math.floor(Number(input.lowStockThreshold)))
+      : 5;
+    const cleanGst = Number.isFinite(Number(input.gstRate))
+      ? Math.max(0, Number(input.gstRate))
+      : 18;
+    const cleanBarcode = input.barcode?.trim() || '';
+
+    if (cleanBarcode) {
+      const existingBarcode = await db
+        .select({ id: products.id })
+        .from(products)
+        .where(eq(products.barcode, cleanBarcode))
+        .limit(1);
+      if (existingBarcode.length > 0) {
+        throw new BusinessError('A product with this barcode already exists.', 409);
+      }
+    }
+
     const [created] = await db
       .insert(products)
       .values({
-        name: input.name.trim(),
-        brand: input.brand.trim(),
-        category: input.category.trim(),
-        imageUrl: input.imageUrl?.trim() || '',
-        purchasePrice: toMoneyStr(input.purchasePrice),
-        sellingPrice: toMoneyStr(input.sellingPrice),
-        mrp: toMoneyStr(input.mrp),
-        quantity: Math.max(0, Math.floor(input.quantity)),
-        lowStockThreshold: Math.max(1, Math.floor(input.lowStockThreshold ?? 5)),
-        barcode: input.barcode.trim(),
-        expiryDate: input.expiryDate.trim(),
-        batchNumber: input.batchNumber.trim(),
-        gstRate: toMoneyStr(input.gstRate),
+        name: cleanName,
+        brand: (input.brand ?? '').trim(),
+        category: (input.category ?? '').trim() || 'Other Supplements',
+        imageUrl: '',
+        purchasePrice: toMoneyStr(cleanPurchase),
+        sellingPrice: toMoneyStr(cleanSelling),
+        mrp: toMoneyStr(cleanMrp),
+        quantity: cleanQty,
+        lowStockThreshold: cleanThreshold,
+        barcode: cleanBarcode,
+        expiryDate: (input.expiryDate ?? '').trim(),
+        batchNumber: (input.batchNumber ?? '').trim(),
+        gstRate: toMoneyStr(cleanGst),
       })
       .returning();
 
@@ -130,6 +169,7 @@ export async function createProduct(input: {
       ),
     };
   } catch (err: unknown) {
+    if (err instanceof BusinessError) throw err;
     const pgErr = err as { code?: string };
     if (pgErr?.code === '23505') {
       throw new BusinessError('A product with this barcode already exists.', 409);
@@ -172,7 +212,20 @@ export async function updateProduct(
       updateData.quantity = Math.max(0, Math.floor(input.quantity));
     if (input.lowStockThreshold !== undefined)
       updateData.lowStockThreshold = Math.max(1, Math.floor(input.lowStockThreshold));
-    if (input.barcode !== undefined) updateData.barcode = input.barcode.trim();
+    if (input.barcode !== undefined) {
+      const cleanBarcode = input.barcode.trim();
+      if (cleanBarcode) {
+        const dup = await db
+          .select({ id: products.id })
+          .from(products)
+          .where(and(eq(products.barcode, cleanBarcode), ne(products.id, id)))
+          .limit(1);
+        if (dup.length > 0) {
+          throw new BusinessError('Another product already uses this barcode.', 409);
+        }
+      }
+      updateData.barcode = cleanBarcode;
+    }
     if (input.expiryDate !== undefined) updateData.expiryDate = input.expiryDate.trim();
     if (input.batchNumber !== undefined) updateData.batchNumber = input.batchNumber.trim();
     if (input.gstRate !== undefined) updateData.gstRate = toMoneyStr(input.gstRate);
@@ -386,6 +439,23 @@ export async function updateCustomer(
   }
 }
 
+export async function deleteCustomer(id: number) {
+  try {
+    const [deleted] = await db
+      .delete(customers)
+      .where(eq(customers.id, id))
+      .returning();
+    if (!deleted) {
+      throw new BusinessError('Customer not found.', 404);
+    }
+    return deleted;
+  } catch (err) {
+    if (err instanceof BusinessError) throw err;
+    console.error('Failed to delete customer:', err);
+    throw new Error('Failed to delete customer.', { cause: err });
+  }
+}
+
 export async function bulkImportCustomers(
   rows: Array<{
     name: string;
@@ -528,12 +598,13 @@ export async function createPosInvoice(input: {
   customerId?: number | null;
   customerName: string;
   customerMobile?: string;
+  customerAddress?: string;
   gstType: GstType;
   discountInput: number;
   discountMode: 'percent' | 'flat';
   paymentMethod: string;
   paidAmount?: number;
-  items: Array<{ productId: number; quantity: number }>;
+  items: Array<{ productId: number; quantity: number; unitPrice?: number }>;
   createdByUid: string;
 }) {
   if (!input.items || input.items.length === 0) {
@@ -547,6 +618,12 @@ export async function createPosInvoice(input: {
       for (const reqItem of input.items) {
         if (reqItem.quantity <= 0) {
           throw new BusinessError('Item quantity must be at least 1.', 400);
+        }
+        if (
+          reqItem.unitPrice !== undefined &&
+          (!Number.isFinite(reqItem.unitPrice) || reqItem.unitPrice < 0)
+        ) {
+          throw new BusinessError('Selling price cannot be negative.', 400);
         }
 
         // Atomic conditional decrement to prevent negative stock under concurrency
@@ -580,12 +657,17 @@ export async function createPosInvoice(input: {
         }
 
         const prod = updatedProducts[0];
+        const effectiveUnitPrice =
+          reqItem.unitPrice !== undefined && Number.isFinite(reqItem.unitPrice)
+            ? reqItem.unitPrice
+            : toNum(prod.sellingPrice);
+
         cartInputs.push({
           productId: prod.id,
           productName: prod.name,
           barcode: prod.barcode,
           quantity: reqItem.quantity,
-          unitPrice: toNum(prod.sellingPrice),
+          unitPrice: effectiveUnitPrice,
           purchasePrice: toNum(prod.purchasePrice),
           gstRate: toNum(prod.gstRate),
         });
@@ -607,17 +689,47 @@ export async function createPosInvoice(input: {
 
       const balanceDue = Math.max(0, totals.totalAmount - paidAmount);
 
-      const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      const [{ count }] = await tx
-        .select({ count: sql<number>`count(*)::int` })
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(900001)`);
+
+      const [{ maxSeq }] = await tx
+        .select({
+          maxSeq: sql<number>`COALESCE(MAX(CASE WHEN ${invoices.invoiceNumber} ~ '^[0-9]+$' THEN (${invoices.invoiceNumber})::bigint ELSE 0 END), 0)::int`,
+        })
         .from(invoices);
-      const seq = String(count + 1).padStart(4, '0');
-      const randSuffix = Math.floor(10 + Math.random() * 90);
-      const invoiceNumber = `PG-${dateTag}-${seq}${randSuffix}`;
+
+      const [counterRow] = await tx
+        .select()
+        .from(storeCounters)
+        .where(eq(storeCounters.key, 'invoice_seq'))
+        .limit(1);
+
+      const currentCounter = counterRow ? Number(counterRow.value) || 0 : 0;
+      let nextSeq = Math.max(currentCounter, Number(maxSeq) || 0) + 1;
+      let invoiceNumber = formatInvoiceNumber(nextSeq);
+
+      while (true) {
+        const [clash] = await tx
+          .select({ id: invoices.id })
+          .from(invoices)
+          .where(eq(invoices.invoiceNumber, invoiceNumber))
+          .limit(1);
+        if (!clash) break;
+        nextSeq += 1;
+        invoiceNumber = formatInvoiceNumber(nextSeq);
+      }
+
+      await tx
+        .insert(storeCounters)
+        .values({ key: 'invoice_seq', value: nextSeq })
+        .onConflictDoUpdate({
+          target: storeCounters.key,
+          set: { value: nextSeq },
+        });
 
       let resolvedCustomerId = input.customerId || null;
       let resolvedName = input.customerName.trim() || 'Walk-in Customer';
       let resolvedMobile = input.customerMobile?.trim() || '';
+      const resolvedAddress = input.customerAddress?.trim() || '';
 
       if (resolvedCustomerId) {
         const [cust] = await tx
@@ -647,6 +759,7 @@ export async function createPosInvoice(input: {
           customerId: resolvedCustomerId,
           customerName: resolvedName,
           customerMobile: resolvedMobile,
+          customerAddress: resolvedAddress,
           gstType: input.gstType || 'CGST_SGST',
           subtotal: toMoneyStr(totals.taxableSubtotal),
           discountAmount: toMoneyStr(totals.discountAmount),
@@ -724,6 +837,76 @@ export async function getInvoiceById(id: number) {
     if (err instanceof BusinessError) throw err;
     console.error('Failed to fetch invoice:', err);
     throw new Error('Failed to fetch invoice.', { cause: err });
+  }
+}
+
+export async function deleteInvoice(id: number) {
+  try {
+    return await db.transaction(async (tx) => {
+      const [inv] = await tx
+        .select()
+        .from(invoices)
+        .where(eq(invoices.id, id))
+        .limit(1);
+      if (!inv) {
+        throw new BusinessError('Invoice not found.', 404);
+      }
+
+      const items = await tx
+        .select()
+        .from(invoiceItems)
+        .where(eq(invoiceItems.invoiceId, id));
+
+      // Restore product inventory quantities for items still present in catalog
+      for (const item of items) {
+        if (item.productId !== null) {
+          await tx
+            .update(products)
+            .set({
+              quantity: sql`${products.quantity} + ${item.quantity}`,
+              updatedAt: new Date(),
+            })
+            .where(eq(products.id, item.productId));
+        }
+      }
+
+      // Reverse customer purchase total & outstanding due if linked
+      if (inv.customerId !== null) {
+        const [cust] = await tx
+          .select()
+          .from(customers)
+          .where(eq(customers.id, inv.customerId))
+          .limit(1);
+        if (cust) {
+          const nextPurchases = Math.max(
+            0,
+            toNum(cust.totalPurchases) - toNum(inv.totalAmount)
+          );
+          const nextDue = Math.max(
+            0,
+            toNum(cust.outstandingBalance) - toNum(inv.balanceDue)
+          );
+          await tx
+            .update(customers)
+            .set({
+              totalPurchases: toMoneyStr(nextPurchases),
+              outstandingBalance: toMoneyStr(nextDue),
+            })
+            .where(eq(customers.id, cust.id));
+        }
+      }
+
+      const [deleted] = await tx
+        .delete(invoices)
+        .where(eq(invoices.id, id))
+        .returning();
+
+      return deleted;
+    });
+  } catch (err) {
+    if (err instanceof BusinessError) throw err;
+    console.error('Failed to delete invoice:', err);
+    throw new Error('Failed to delete invoice.', { cause: err });
   }
 }
 
@@ -970,6 +1153,132 @@ export async function recordSupplierPayment(input: {
   }
 }
 
+export async function deletePurchase(id: number) {
+  try {
+    return await db.transaction(async (tx) => {
+      const [po] = await tx
+        .select()
+        .from(purchases)
+        .where(eq(purchases.id, id))
+        .limit(1);
+      if (!po) {
+        throw new BusinessError('Purchase record not found.', 404);
+      }
+
+      const items = await tx
+        .select()
+        .from(purchaseItems)
+        .where(eq(purchaseItems.purchaseId, id));
+
+      for (const item of items) {
+        if (item.productId !== null) {
+          await tx
+            .update(products)
+            .set({
+              quantity: sql`GREATEST(0, ${products.quantity} - ${item.quantity})`,
+              updatedAt: new Date(),
+            })
+            .where(eq(products.id, item.productId));
+        }
+      }
+
+      const [sup] = await tx
+        .select()
+        .from(suppliers)
+        .where(eq(suppliers.id, po.supplierId))
+        .limit(1);
+      if (sup) {
+        const nextPurchased = Math.max(
+          0,
+          toNum(sup.totalPurchased) - toNum(po.totalAmount)
+        );
+        const rawNextPaid = Math.max(
+          0,
+          toNum(sup.totalPaid) - toNum(po.paidAmount)
+        );
+        const nextPaid = Math.min(nextPurchased, rawNextPaid);
+        const poUnpaid = Math.max(
+          0,
+          toNum(po.totalAmount) - toNum(po.paidAmount)
+        );
+        const nextBalance = Math.min(
+          Math.max(0, nextPurchased - nextPaid),
+          Math.max(0, toNum(sup.balancePayable) - poUnpaid)
+        );
+        await tx
+          .update(suppliers)
+          .set({
+            totalPurchased: toMoneyStr(nextPurchased),
+            totalPaid: toMoneyStr(nextPaid),
+            balancePayable: toMoneyStr(nextBalance),
+          })
+          .where(eq(suppliers.id, sup.id));
+      }
+
+      const [deleted] = await tx
+        .delete(purchases)
+        .where(eq(purchases.id, id))
+        .returning();
+
+      return deleted;
+    });
+  } catch (err) {
+    if (err instanceof BusinessError) throw err;
+    console.error('Failed to delete purchase:', err);
+    throw new Error('Failed to delete purchase.', { cause: err });
+  }
+}
+
+export async function deleteSupplier(id: number) {
+  try {
+    return await db.transaction(async (tx) => {
+      const [sup] = await tx
+        .select()
+        .from(suppliers)
+        .where(eq(suppliers.id, id))
+        .limit(1);
+      if (!sup) {
+        throw new BusinessError('Supplier not found.', 404);
+      }
+
+      const supPurchases = await tx
+        .select()
+        .from(purchases)
+        .where(eq(purchases.supplierId, id));
+
+      for (const po of supPurchases) {
+        const items = await tx
+          .select()
+          .from(purchaseItems)
+          .where(eq(purchaseItems.purchaseId, po.id));
+        for (const item of items) {
+          if (item.productId !== null) {
+            await tx
+              .update(products)
+              .set({
+                quantity: sql`GREATEST(0, ${products.quantity} - ${item.quantity})`,
+                updatedAt: new Date(),
+              })
+              .where(eq(products.id, item.productId));
+          }
+        }
+        await tx.delete(purchases).where(eq(purchases.id, po.id));
+      }
+
+      const [deleted] = await tx
+        .delete(suppliers)
+        .where(eq(suppliers.id, id))
+        .returning();
+
+      return deleted;
+    });
+  } catch (err) {
+    if (err instanceof BusinessError) throw err;
+    console.error('Failed to delete supplier:', err);
+    throw new Error('Failed to delete supplier.', { cause: err });
+  }
+}
+
 // ==========================================
 // EXPENSES & PROFIT
 // ==========================================
@@ -1045,9 +1354,8 @@ export async function getDashboardData() {
       .from(invoices)
       .orderBy(desc(invoices.createdAt));
     const allExpenses = await db.select().from(expenses);
-    const [{ count: totalCustomers }] = await db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(customers);
+    const allPurchases = await db.select().from(purchases);
+    const allCustomers = await db.select().from(customers);
 
     const now = new Date();
     const todayStr = now.toISOString().slice(0, 10);
@@ -1112,6 +1420,19 @@ export async function getDashboardData() {
       }
     }
 
+    let monthlyPurchases = 0;
+    for (const pur of allPurchases) {
+      const purDate = pur.purchaseDate || pur.createdAt.toISOString().slice(0, 10);
+      if (purDate.startsWith(monthPrefix)) {
+        monthlyPurchases += toNum(pur.totalAmount);
+      }
+    }
+
+    let totalCustomerCredit = 0;
+    for (const cust of allCustomers) {
+      totalCustomerCredit += Math.max(0, toNum(cust.outstandingBalance));
+    }
+
     const monthlyProfitSummary = calculateProfitSummary({
       grossSales: monthlySales,
       taxCollected: monthlyTax,
@@ -1153,18 +1474,26 @@ export async function getDashboardData() {
       categoryTotals.set(p.category, existingCat);
     }
 
+    const availableProfit = calculateAvailableProfit({
+      monthlyNetProfit: monthlyProfitSummary.netProfit,
+      monthlyPurchases,
+    });
+
     return {
       kpis: {
         todaySales: Math.round(todaySales * 100) / 100,
         monthlySales: Math.round(monthlySales * 100) / 100,
+        monthlyPurchases: Math.round(monthlyPurchases * 100) / 100,
         totalProfit: monthlyProfitSummary.netProfit,
+        availableProfit,
         grossProfit: monthlyProfitSummary.grossProfit,
         totalExpenses: Math.round(monthlyExpenses * 100) / 100,
         overallNetProfit: overallProfitSummary.netProfit,
         totalProducts: allProducts.length,
         lowStockCount: lowStockProducts.length,
         expiryAlertCount: expiryAlertProducts.length,
-        totalCustomers,
+        totalCustomers: allCustomers.length,
+        totalCustomerCredit: Math.round(totalCustomerCredit * 100) / 100,
       },
       chartSeries: Array.from(dailyMap.values()),
       categoryBreakdown: Array.from(categoryTotals.values()).sort(
@@ -1303,7 +1632,7 @@ export async function generateReportData(
       });
 
       const byProduct = new Map<
-        number,
+        string,
         {
           productId: number;
           productName: string;
@@ -1318,8 +1647,12 @@ export async function generateReportData(
       >();
 
       for (const it of filtered) {
-        const cur = byProduct.get(it.productId) || {
-          productId: it.productId,
+        const mapKey =
+          it.productId !== null
+            ? String(it.productId)
+            : `deleted:${it.barcode || it.productName}`;
+        const cur = byProduct.get(mapKey) || {
+          productId: it.productId ?? 0,
           productName: it.productName,
           barcode: it.barcode,
           unitsSold: 0,
@@ -1337,7 +1670,7 @@ export async function generateReportData(
         cur.grossSales += toNum(it.lineTotal);
         cur.costOfGoods += cogs;
         cur.profit += taxable - cogs;
-        byProduct.set(it.productId, cur);
+        byProduct.set(mapKey, cur);
       }
 
       return {
@@ -1570,7 +1903,14 @@ export async function restoreFullBackup(payload: unknown): Promise<BackupRestore
         existingSuppPayments,
         existingExpenses,
       ] = await Promise.all([
-        tx.select({ id: products.id, barcode: products.barcode }).from(products),
+        tx
+          .select({
+            id: products.id,
+            barcode: products.barcode,
+            name: products.name,
+            category: products.category,
+          })
+          .from(products),
         tx.select({ id: customers.id, mobile: customers.mobile }).from(customers),
         tx
           .select({ id: suppliers.id, name: suppliers.name, mobile: suppliers.mobile })
@@ -1586,7 +1926,17 @@ export async function restoreFullBackup(payload: unknown): Promise<BackupRestore
         tx.select().from(expenses),
       ]);
 
-      const barcodeToId = new Map(existingProducts.map((p) => [p.barcode.trim(), p.id]));
+      const barcodeToId = new Map(
+        existingProducts
+          .filter((p) => p.barcode.trim() !== '')
+          .map((p) => [p.barcode.trim(), p.id])
+      );
+      const productNameKeyToId = new Map(
+        existingProducts.map((p) => [
+          `${p.name.trim().toLowerCase()}::${p.category.trim().toLowerCase()}`,
+          p.id,
+        ])
+      );
       const mobileToId = new Map(existingCustomers.map((c) => [c.mobile.trim(), c.id]));
       const supplierKeyToId = new Map(
         existingSuppliers.map((s) => [
@@ -1623,8 +1973,13 @@ export async function restoreFullBackup(payload: unknown): Promise<BackupRestore
       // 1. Products
       for (const p of tables.products) {
         const barcode = String(p.barcode || '').trim();
-        if (!barcode || !p.name) continue;
-        const existingId = barcodeToId.get(barcode);
+        const prodName = String(p.name || '').trim();
+        const prodCategory = String(p.category || 'Other Supplements').trim();
+        if (!prodName) continue;
+        const nameKey = `${prodName.toLowerCase()}::${prodCategory.toLowerCase()}`;
+        const existingId = barcode
+          ? barcodeToId.get(barcode)
+          : productNameKeyToId.get(nameKey);
         if (existingId) {
           if (typeof p.id === 'number') productMap.set(p.id, existingId);
           summary.skippedDuplicates++;
@@ -1633,10 +1988,10 @@ export async function restoreFullBackup(payload: unknown): Promise<BackupRestore
         const [inserted] = await tx
           .insert(products)
           .values({
-            name: String(p.name).trim(),
-            brand: String(p.brand || 'Generic').trim(),
-            category: String(p.category || 'Other Supplements').trim(),
-            imageUrl: String(p.imageUrl || ''),
+            name: prodName,
+            brand: String(p.brand || '').trim(),
+            category: prodCategory,
+            imageUrl: '',
             purchasePrice: toMoneyStr(toNum(p.purchasePrice)),
             sellingPrice: toMoneyStr(toNum(p.sellingPrice)),
             mrp: toMoneyStr(toNum(p.mrp)),
@@ -1651,7 +2006,8 @@ export async function restoreFullBackup(payload: unknown): Promise<BackupRestore
           })
           .returning({ id: products.id });
 
-        barcodeToId.set(barcode, inserted.id);
+        if (barcode) barcodeToId.set(barcode, inserted.id);
+        productNameKeyToId.set(nameKey, inserted.id);
         if (typeof p.id === 'number') productMap.set(p.id, inserted.id);
         summary.productsRestored++;
       }
@@ -1756,8 +2112,11 @@ export async function restoreFullBackup(payload: unknown): Promise<BackupRestore
       for (const pi of tables.purchaseItems) {
         if (!newlyRestoredPurchaseOldIds.has(pi.purchaseId)) continue;
         const mappedPurchaseId = purchaseMap.get(pi.purchaseId);
-        const mappedProductId = productMap.get(pi.productId);
-        if (!mappedPurchaseId || !mappedProductId) continue;
+        const mappedProductId =
+          typeof pi.productId === 'number'
+            ? (productMap.get(pi.productId) ?? null)
+            : null;
+        if (!mappedPurchaseId) continue;
 
         await tx.insert(purchaseItems).values({
           purchaseId: mappedPurchaseId,
@@ -1802,9 +2161,16 @@ export async function restoreFullBackup(payload: unknown): Promise<BackupRestore
       }
 
       // 6. Invoices & Invoice Items
+      let maxRestoredSeq = 0;
       for (const inv of tables.invoices) {
         const invoiceNumber = String(inv.invoiceNumber || '').trim();
         if (!invoiceNumber) continue;
+        if (/^\d+$/.test(invoiceNumber)) {
+          const parsedSeq = Number(invoiceNumber);
+          if (Number.isFinite(parsedSeq) && parsedSeq > maxRestoredSeq) {
+            maxRestoredSeq = Math.floor(parsedSeq);
+          }
+        }
         const existingId = invoiceNoToId.get(invoiceNumber);
         if (existingId) {
           if (typeof inv.id === 'number') invoiceMap.set(inv.id, existingId);
@@ -1823,6 +2189,7 @@ export async function restoreFullBackup(payload: unknown): Promise<BackupRestore
             customerId: mappedCustomerId,
             customerName: String(inv.customerName || 'Walk-in Customer'),
             customerMobile: String(inv.customerMobile || ''),
+            customerAddress: String(inv.customerAddress || ''),
             gstType: String(inv.gstType || 'CGST_SGST'),
             subtotal: toMoneyStr(toNum(inv.subtotal)),
             discountAmount: toMoneyStr(toNum(inv.discountAmount)),
@@ -1848,11 +2215,41 @@ export async function restoreFullBackup(payload: unknown): Promise<BackupRestore
         summary.invoicesRestored++;
       }
 
+      if (maxRestoredSeq > 0) {
+        const [{ maxExistingSeq }] = await tx
+          .select({
+            maxExistingSeq: sql<number>`COALESCE(MAX(CASE WHEN ${invoices.invoiceNumber} ~ '^[0-9]+$' THEN (${invoices.invoiceNumber})::bigint ELSE 0 END), 0)::int`,
+          })
+          .from(invoices);
+        const [counterRow] = await tx
+          .select()
+          .from(storeCounters)
+          .where(eq(storeCounters.key, 'invoice_seq'))
+          .limit(1);
+        const syncedSeq = Math.max(
+          counterRow ? Number(counterRow.value) || 0 : 0,
+          Number(maxExistingSeq) || 0,
+          maxRestoredSeq
+        );
+        if (syncedSeq > 0) {
+          await tx
+            .insert(storeCounters)
+            .values({ key: 'invoice_seq', value: syncedSeq })
+            .onConflictDoUpdate({
+              target: storeCounters.key,
+              set: { value: syncedSeq },
+            });
+        }
+      }
+
       for (const ii of tables.invoiceItems) {
         if (!newlyRestoredInvoiceOldIds.has(ii.invoiceId)) continue;
         const mappedInvoiceId = invoiceMap.get(ii.invoiceId);
-        const mappedProductId = productMap.get(ii.productId);
-        if (!mappedInvoiceId || !mappedProductId) continue;
+        const mappedProductId =
+          typeof ii.productId === 'number'
+            ? (productMap.get(ii.productId) ?? null)
+            : null;
+        if (!mappedInvoiceId) continue;
 
         await tx.insert(invoiceItems).values({
           invoiceId: mappedInvoiceId,

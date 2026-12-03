@@ -26,7 +26,7 @@ import type {
   Purchase,
   Supplier,
 } from './types/store';
-import { apiFetch, setAuthToken } from './utils/api';
+import { apiFetch, getAuthToken, setAuthToken } from './utils/api';
 import { applyTheme, getSavedTheme, type ThemeId } from './utils/theme';
 import { AboutView } from './components/AboutView';
 import { AuthGate } from './components/AuthGate';
@@ -92,6 +92,16 @@ export default function App() {
         if (mounted) {
           setHasClaimedAdmin(status.hasClaimedAdmin);
         }
+        if (getAuthToken()) {
+          try {
+            const me = await apiFetch<{ user: AuthUser }>('/api/auth/me');
+            if (mounted && me?.user) {
+              setCurrentUser(me.user);
+            }
+          } catch {
+            setAuthToken(null);
+          }
+        }
       } catch {
         // fallback if offline
       } finally {
@@ -115,7 +125,7 @@ export default function App() {
         apiFetch<Supplier[]>('/api/suppliers'),
         apiFetch<Purchase[]>('/api/purchases'),
         apiFetch<Expense[]>('/api/expenses'),
-        apiFetch<Invoice[]>('/api/invoices?limit=100'),
+        apiFetch<Invoice[]>('/api/invoices?limit=200'),
       ]);
       setDashboard(dash);
       setProducts(prods);
@@ -232,7 +242,7 @@ export default function App() {
         <div className="p-4 border-t border-[var(--pg-border)] space-y-3.5">
           <ThemeSwitcher theme={theme} onChange={handleThemeChange} />
 
-          <div className="pt-3 border-t border-[var(--pg-border)] flex items-center justify-between gap-2 text-xs">
+          <div className="pt-3 border-t border-[var(--pg-border)] space-y-2.5 text-xs">
             <div className="min-w-0">
               <div className="font-medium text-[var(--pg-text)] truncate">
                 {currentUser.name}
@@ -244,31 +254,41 @@ export default function App() {
             <button
               type="button"
               onClick={handleLogout}
-              aria-label="Log out"
-              className="p-2 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border)] text-[var(--pg-text-2)] hover:text-[var(--pg-text)] shrink-0"
+              aria-label="Logout"
+              className="w-full py-2 px-3 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-[var(--pg-text-2)] hover:text-[var(--pg-danger)] font-medium flex items-center justify-center gap-2 transition-colors"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Logout</span>
             </button>
           </div>
         </div>
       </aside>
 
       {/* Mobile Header */}
-      <header className="no-print lg:hidden sticky top-0 z-40 bg-[var(--pg-sidebar)]/95 backdrop-blur border-b border-[var(--pg-border)] px-4 py-3 flex items-center justify-between gap-3">
+      <header className="no-print lg:hidden sticky top-0 z-40 bg-[var(--pg-sidebar)]/95 backdrop-blur border-b border-[var(--pg-border)] px-4 py-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <BrandLogoImage className="w-9 h-9" />
           <span className="font-display text-base font-bold text-[var(--pg-text)] whitespace-nowrap truncate">
             Power<span className="text-[var(--pg-accent-text)]">Gain</span>
           </span>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab('pos')}
-            className="px-3 py-1.5 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] text-[var(--pg-accent-fg)] text-xs font-semibold flex items-center gap-1 whitespace-nowrap"
+            className="px-2.5 py-1.5 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] text-[var(--pg-accent-fg)] text-xs font-semibold flex items-center gap-1 whitespace-nowrap"
           >
             <ReceiptIndianRupee className="w-3.5 h-3.5" />
             POS
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            aria-label="Logout"
+            className="px-2.5 py-1.5 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-xs font-medium text-[var(--pg-text-2)] hover:text-[var(--pg-danger)] flex items-center gap-1 whitespace-nowrap"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Logout
           </button>
           <button
             type="button"
@@ -331,6 +351,23 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="no-print flex-1 lg:pl-64 min-w-0">
+        <div className="hidden lg:flex items-center justify-between px-8 py-3 border-b border-[var(--pg-border)] bg-[var(--pg-sidebar)]/60">
+          <div className="text-xs text-[var(--pg-muted)]">
+            Signed in as{' '}
+            <span className="font-semibold text-[var(--pg-text)]">{currentUser.name}</span>
+            <span className="ml-2 px-2 py-0.5 rounded bg-[var(--pg-accent-soft)] text-[var(--pg-accent-text)] font-medium capitalize">
+              {currentUser.role}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="px-3 py-1.5 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-xs font-medium text-[var(--pg-text-2)] hover:text-[var(--pg-danger)] flex items-center gap-1.5 transition-colors"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Logout / Switch Login
+          </button>
+        </div>
         <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
           {dataError && (
             <div
@@ -352,8 +389,10 @@ export default function App() {
             <DashboardView
               data={dashboard}
               loading={loadingData}
+              userRole={currentUser.role}
               onNavigate={setActiveTab}
               onInspectInvoice={handleInspectInvoice}
+              onRefresh={refreshAllStoreData}
             />
           )}
 
@@ -361,11 +400,15 @@ export default function App() {
             <PosBillingView
               products={products}
               customers={customers}
+              invoices={invoices}
+              userRole={currentUser.role}
               onInvoiceCreated={(invoice) => {
                 setInspectedInvoice(invoice);
                 refreshAllStoreData();
               }}
               onCustomerCreated={() => refreshAllStoreData()}
+              onInspectInvoice={handleInspectInvoice}
+              onRefresh={refreshAllStoreData}
             />
           )}
 
@@ -380,6 +423,7 @@ export default function App() {
           {activeTab === 'customers' && (
             <CustomersView
               customers={customers}
+              userRole={currentUser.role}
               onRefresh={refreshAllStoreData}
               onInspectInvoice={handleInspectInvoice}
             />
@@ -390,6 +434,7 @@ export default function App() {
               suppliers={suppliers}
               purchases={purchases}
               products={products}
+              userRole={currentUser.role}
               onRefresh={refreshAllStoreData}
             />
           )}
@@ -406,6 +451,8 @@ export default function App() {
           {activeTab === 'reports' && (
             <ReportsView
               userRole={currentUser.role}
+              invoices={invoices}
+              onInspectInvoice={handleInspectInvoice}
               onRefresh={refreshAllStoreData}
             />
           )}
@@ -419,7 +466,12 @@ export default function App() {
       {inspectedInvoice && (
         <InvoiceReceiptModal
           invoice={inspectedInvoice}
+          userRole={currentUser.role}
           onClose={() => setInspectedInvoice(null)}
+          onDeleted={() => {
+            setInspectedInvoice(null);
+            refreshAllStoreData();
+          }}
         />
       )}
     </div>

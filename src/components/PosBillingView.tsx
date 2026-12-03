@@ -2,13 +2,14 @@ import { useMemo, useState, type FormEvent } from 'react';
 import {
   Minus,
   Plus,
+  Receipt,
   Search,
   ShoppingCart,
   Trash2,
   UserPlus,
   X,
 } from 'lucide-react';
-import type { Customer, Invoice, Product } from '../types/store';
+import type { Customer, Invoice, Product, UserRole } from '../types/store';
 import { apiFetch } from '../utils/api';
 import {
   calculateCartTotals,
@@ -18,20 +19,27 @@ import {
   type CartLineInput,
   type GstType,
 } from '../utils/billingMath';
-import { ProductThumbnail } from './BrandMark';
 
 interface PosBillingViewProps {
   products: Product[];
   customers: Customer[];
+  invoices?: Invoice[];
+  userRole?: UserRole;
   onInvoiceCreated: (invoice: Invoice) => void;
   onCustomerCreated: (customer: Customer) => void;
+  onInspectInvoice?: (invoiceId: number) => void;
+  onRefresh?: () => void;
 }
 
 export function PosBillingView({
   products,
   customers,
+  invoices = [],
+  userRole,
   onInvoiceCreated,
   onCustomerCreated,
+  onInspectInvoice,
+  onRefresh,
 }: PosBillingViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -39,6 +47,9 @@ export function PosBillingView({
   const [selectedCustomerId, setSelectedCustomerId] = useState<string>('walkin');
   const [walkinName, setWalkinName] = useState('Walk-in Customer');
   const [walkinMobile, setWalkinMobile] = useState('');
+  const [sendToAddress, setSendToAddress] = useState(false);
+  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [recentSearch, setRecentSearch] = useState('');
   const [gstType, setGstType] = useState<GstType>('CGST_SGST');
   const [discountMode, setDiscountMode] = useState<'percent' | 'flat'>('percent');
   const [discountInput, setDiscountInput] = useState<string>('0');
@@ -46,6 +57,9 @@ export function PosBillingView({
   const [customPaid, setCustomPaid] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [priceInputs, setPriceInputs] = useState<Record<number, string>>({});
 
   // Quick Add Customer Modal
   const [showNewCustomer, setShowNewCustomer] = useState(false);
@@ -78,6 +92,20 @@ export function PosBillingView({
     return calculateCartTotals(cart, discVal, discountMode, gstType);
   }, [cart, discountInput, discountMode, gstType]);
 
+  const filteredRecentInvoices = useMemo(() => {
+    const q = recentSearch.trim().toLowerCase();
+    if (!q) return invoices.slice(0, 20);
+    return invoices
+      .filter(
+        (inv) =>
+          inv.invoiceNumber.toLowerCase().includes(q) ||
+          inv.customerName.toLowerCase().includes(q) ||
+          inv.customerMobile.toLowerCase().includes(q) ||
+          (inv.customerAddress || '').toLowerCase().includes(q)
+      )
+      .slice(0, 25);
+  }, [invoices, recentSearch]);
+
   function addToCart(product: Product) {
     setError(null);
     if (product.quantity <= 0) {
@@ -95,6 +123,11 @@ export function PosBillingView({
           c.productId === product.id ? { ...c, quantity: c.quantity + 1 } : c
         );
       }
+      const initialPrice = parseFloat(product.sellingPrice) || 0;
+      setPriceInputs((p) => ({
+        ...p,
+        [product.id]: initialPrice > 0 ? String(initialPrice) : '',
+      }));
       return [
         ...prev,
         {
@@ -102,9 +135,9 @@ export function PosBillingView({
           productName: product.name,
           barcode: product.barcode,
           quantity: 1,
-          unitPrice: parseFloat(product.sellingPrice),
-          purchasePrice: parseFloat(product.purchasePrice),
-          gstRate: parseFloat(product.gstRate),
+          unitPrice: initialPrice,
+          purchasePrice: parseFloat(product.purchasePrice) || 0,
+          gstRate: parseFloat(product.gstRate) || 0,
         },
       ];
     });
@@ -115,7 +148,7 @@ export function PosBillingView({
     e.preventDefault();
     const q = searchQuery.trim().toLowerCase();
     if (!q) return;
-    const exact = products.find((p) => p.barcode.toLowerCase() === q);
+    const exact = products.find((p) => p.barcode && p.barcode.toLowerCase() === q);
     if (exact) {
       addToCart(exact);
       setSearchQuery('');
@@ -143,9 +176,39 @@ export function PosBillingView({
     );
   }
 
+  function updateUnitPrice(productId: number, rawValue: string) {
+    setPriceInputs((prev) => ({ ...prev, [productId]: rawValue }));
+    const parsed = rawValue.trim() === '' ? 0 : parseFloat(rawValue);
+    const safePrice = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+    setCart((prev) =>
+      prev.map((item) =>
+        item.productId === productId ? { ...item, unitPrice: safePrice } : item
+      )
+    );
+  }
+
+  async function handleDeleteRecentInvoice(invId: number) {
+    setDeletingId(invId);
+    setError(null);
+    try {
+      await apiFetch(`/api/invoices/${invId}`, { method: 'DELETE' });
+      setConfirmDeleteId(null);
+      onRefresh?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete invoice.');
+      setConfirmDeleteId(null);
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   async function handleCheckout() {
     if (cart.length === 0) {
       setError('Add at least one product to generate a bill.');
+      return;
+    }
+    if (sendToAddress && !deliveryAddress.trim()) {
+      setError('Enter the customer delivery address or uncheck "Send to Customer Address".');
       return;
     }
     setError(null);
@@ -169,6 +232,7 @@ export function PosBillingView({
           customerId: selectedCust ? selectedCust.id : null,
           customerName: selectedCust ? selectedCust.name : walkinName || 'Walk-in Customer',
           customerMobile: selectedCust ? selectedCust.mobile : walkinMobile,
+          customerAddress: sendToAddress ? deliveryAddress.trim() : '',
           gstType,
           discountInput: parseFloat(discountInput) || 0,
           discountMode,
@@ -177,13 +241,17 @@ export function PosBillingView({
           items: cart.map((c) => ({
             productId: c.productId,
             quantity: c.quantity,
+            unitPrice: c.unitPrice,
           })),
         }),
       });
 
       setCart([]);
+      setPriceInputs({});
       setDiscountInput('0');
       setCustomPaid('');
+      setSendToAddress(false);
+      setDeliveryAddress('');
       onInvoiceCreated(created);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to generate invoice.');
@@ -206,6 +274,9 @@ export function PosBillingView({
       });
       onCustomerCreated(created);
       setSelectedCustomerId(String(created.id));
+      if (created.address) {
+        setDeliveryAddress(created.address);
+      }
       setShowNewCustomer(false);
       setNewCustName('');
       setNewCustMobile('');
@@ -300,28 +371,22 @@ export function PosBillingView({
                     disabled={disabled}
                     onClick={() => addToCart(p)}
                     aria-label={`Add ${p.name} to bill`}
-                    className={`p-3.5 rounded-xl border text-left transition-colors flex items-start gap-3 ${
+                    className={`p-3.5 rounded-xl border text-left transition-colors ${
                       disabled
                         ? 'bg-[var(--pg-surface)]/50 border-[var(--pg-border)] opacity-50 cursor-not-allowed'
                         : 'bg-[var(--pg-surface)] border-[var(--pg-border)] hover:border-[var(--pg-accent)] hover:bg-[var(--pg-hover)]'
                     }`}
                   >
-                    <ProductThumbnail
-                      src={p.imageUrl}
-                      category={p.category}
-                      alt={p.name}
-                      className="w-12 h-12"
-                    />
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-semibold text-[var(--pg-text)] truncate">
                         {p.name}
                       </div>
                       <div className="text-[11px] text-[var(--pg-muted)] mt-0.5 truncate">
-                        {p.brand} · {p.category} · GST {Number(p.gstRate).toFixed(0)}%
+                        {p.brand ? `${p.brand} · ` : ''}{p.category} · GST {Number(p.gstRate).toFixed(0)}%
                       </div>
                       <div className="mt-2 flex items-center justify-between gap-2">
                         <span className="font-mono text-sm font-semibold text-[var(--pg-accent-text)] tabular-nums">
-                          {formatINR(p.sellingPrice)}
+                          {Number(p.sellingPrice) > 0 ? formatINR(p.sellingPrice) : 'Flexible Price'}
                         </span>
                         <span
                           className={`font-mono text-[11px] tabular-nums ${
@@ -384,7 +449,16 @@ export function PosBillingView({
             <select
               id="pos-customer"
               value={selectedCustomerId}
-              onChange={(e) => setSelectedCustomerId(e.target.value)}
+              onChange={(e) => {
+                const nextId = e.target.value;
+                setSelectedCustomerId(nextId);
+                if (nextId === 'walkin') {
+                  setDeliveryAddress('');
+                } else {
+                  const found = customers.find((c) => String(c.id) === nextId);
+                  setDeliveryAddress(found?.address?.trim() || '');
+                }
+              }}
               className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-xs sm:text-sm text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
             >
               <option value="walkin">Walk-in Counter Customer</option>
@@ -415,6 +489,45 @@ export function PosBillingView({
                 />
               </div>
             )}
+
+            <label
+              htmlFor="pos-send-address"
+              className="flex items-center gap-2 pt-0.5 text-xs text-[var(--pg-text-2)] cursor-pointer select-none"
+            >
+              <input
+                id="pos-send-address"
+                type="checkbox"
+                checked={sendToAddress}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setSendToAddress(checked);
+                  if (checked && !deliveryAddress.trim() && selectedCustomerId !== 'walkin') {
+                    const found = customers.find((c) => String(c.id) === selectedCustomerId);
+                    if (found?.address?.trim()) {
+                      setDeliveryAddress(found.address.trim());
+                    }
+                  }
+                }}
+                className="rounded border-[var(--pg-border-strong)] accent-[var(--pg-accent)]"
+              />
+              <span>Send / Deliver to Customer Address (Print on Bill)</span>
+            </label>
+
+            {sendToAddress && (
+              <div>
+                <label htmlFor="pos-delivery-address" className="sr-only">
+                  Delivery Address
+                </label>
+                <textarea
+                  id="pos-delivery-address"
+                  rows={2}
+                  value={deliveryAddress}
+                  onChange={(e) => setDeliveryAddress(e.target.value)}
+                  placeholder="Enter delivery address (house/street, area, Guwahati PIN)..."
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-xs text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)] resize-none"
+                />
+              </div>
+            )}
           </div>
 
           {/* Cart Items */}
@@ -433,8 +546,19 @@ export function PosBillingView({
                     <div className="text-xs font-medium text-[var(--pg-text)] truncate">
                       {item.productName}
                     </div>
-                    <div className="text-[11px] font-mono text-[var(--pg-muted)] tabular-nums">
-                      {formatINR(item.unitPrice)} · GST {item.gstRate}%
+                    <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[var(--pg-muted)]">
+                      <span>₹</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        aria-label={`Selling price for ${item.productName}`}
+                        value={priceInputs[item.productId] ?? String(item.unitPrice)}
+                        placeholder="0"
+                        onChange={(e) => updateUnitPrice(item.productId, e.target.value)}
+                        className="w-20 px-1.5 py-0.5 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-xs text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
+                      />
+                      <span className="font-mono">· GST {item.gstRate}%</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -493,7 +617,7 @@ export function PosBillingView({
                 onChange={(e) => setGstType(e.target.value as GstType)}
                 className="w-full px-2.5 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-xs text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
               >
-                <option value="CGST_SGST">CGST + SGST (Assam)</option>
+                <option value="CGST_SGST">CGST + SGST (Intra-State)</option>
                 <option value="IGST">IGST (Inter-State)</option>
               </select>
             </div>
@@ -619,6 +743,121 @@ export function PosBillingView({
           </button>
         </div>
       </div>
+
+      {/* Recent Bills List (Search, View, Reprint, or Admin Delete) */}
+      {invoices.length > 0 && (
+        <div className="p-5 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)] space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Receipt className="w-4 h-4 text-[var(--pg-accent-text)]" />
+              <h2 className="font-display text-base font-semibold text-[var(--pg-text)]">
+                Recent Bills ({invoices.length})
+              </h2>
+            </div>
+            <div className="relative w-full sm:w-64">
+              <Search className="w-3.5 h-3.5 text-[var(--pg-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                aria-label="Search recent bills"
+                value={recentSearch}
+                onChange={(e) => setRecentSearch(e.target.value)}
+                placeholder="Search invoice # or customer..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-xs text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
+              />
+            </div>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[var(--pg-border)] text-[var(--pg-muted)]">
+                  <th className="py-2 pr-3 font-medium">Invoice #</th>
+                  <th className="py-2 px-3 font-medium">Customer</th>
+                  <th className="py-2 px-3 font-medium">Date</th>
+                  <th className="py-2 px-3 font-medium">Mode</th>
+                  <th className="py-2 px-3 font-medium text-right">Total</th>
+                  {userRole === 'admin' && (
+                    <th className="py-2 pl-3 font-medium text-right">Action</th>
+                  )}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--pg-border)]">
+                {filteredRecentInvoices.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={userRole === 'admin' ? 6 : 5}
+                      className="py-6 text-center text-[var(--pg-muted)]"
+                    >
+                      No bills match &ldquo;{recentSearch}&rdquo;.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredRecentInvoices.map((inv) => (
+                    <tr key={inv.id} className="hover:bg-[var(--pg-hover)]">
+                      <td className="py-2.5 pr-3 font-mono font-semibold text-[var(--pg-accent-text)]">
+                        <button
+                          type="button"
+                          onClick={() => onInspectInvoice?.(inv.id)}
+                          className="hover:underline text-left"
+                        >
+                          {inv.invoiceNumber}
+                        </button>
+                      </td>
+                      <td className="py-2.5 px-3 text-[var(--pg-text)]">
+                        <div>{inv.customerName}</div>
+                        {inv.customerAddress && inv.customerAddress.trim() !== '' && (
+                          <div className="text-[11px] text-[var(--pg-muted)] truncate max-w-[220px]">
+                            Delivery: {inv.customerAddress}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 font-mono text-[var(--pg-muted)]">
+                        {new Date(inv.createdAt).toLocaleDateString('en-IN')}
+                      </td>
+                      <td className="py-2.5 px-3 text-[var(--pg-text-2)]">{inv.paymentMethod}</td>
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-[var(--pg-text)] tabular-nums">
+                        {formatINR(inv.totalAmount)}
+                      </td>
+                      {userRole === 'admin' && (
+                        <td className="py-2.5 pl-3 text-right whitespace-nowrap">
+                          {confirmDeleteId === inv.id ? (
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                disabled={deletingId === inv.id}
+                                onClick={() => handleDeleteRecentInvoice(inv.id)}
+                                className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
+                              >
+                                {deletingId === inv.id ? '...' : 'Confirm'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
+                              >
+                                No
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(inv.id)}
+                              aria-label={`Delete invoice ${inv.invoiceNumber}`}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-danger)] font-medium"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              Delete
+                            </button>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* Quick Add Customer Modal */}
       {showNewCustomer && (

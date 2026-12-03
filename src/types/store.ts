@@ -62,7 +62,7 @@ export interface CustomerPayment {
 export interface InvoiceItem {
   id: number;
   invoiceId: number;
-  productId: number;
+  productId: number | null;
   productName: string;
   barcode: string;
   quantity: number;
@@ -80,6 +80,7 @@ export interface Invoice {
   customerId: number | null;
   customerName: string;
   customerMobile: string;
+  customerAddress?: string;
   gstType: 'CGST_SGST' | 'IGST';
   subtotal: string;
   discountAmount: string;
@@ -114,7 +115,7 @@ export interface Supplier {
 export interface PurchaseItem {
   id: number;
   purchaseId: number;
-  productId: number;
+  productId: number | null;
   productName: string;
   quantity: number;
   unitCost: string;
@@ -154,7 +155,9 @@ export interface DashboardData {
   kpis: {
     todaySales: number;
     monthlySales: number;
+    monthlyPurchases: number;
     totalProfit: number;
+    availableProfit: number;
     grossProfit: number;
     totalExpenses: number;
     overallNetProfit: number;
@@ -162,6 +165,7 @@ export interface DashboardData {
     lowStockCount: number;
     expiryAlertCount: number;
     totalCustomers: number;
+    totalCustomerCredit: number;
   };
   chartSeries: Array<{
     date: string;

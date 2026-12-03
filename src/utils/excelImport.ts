@@ -127,12 +127,16 @@ export function parseProductExcelRows(rawRows: Array<Record<string, unknown>>): 
       pickField(norm, ['Brand Name', 'Brand', 'Manufacturer']) ?? 'Generic'
     ).trim();
     const category = resolveCategory(pickField(norm, ['Category', 'Type']));
-    const purchasePrice = toNumber(
-      pickField(norm, ['Purchase Price', 'Cost Price', 'Cost', 'Buying Price'])
+    const purchasePriceRaw = toNumber(
+      pickField(norm, ['Purchase Price', 'Cost Price', 'Cost', 'Buying Price']),
+      0
     );
-    const sellingPrice = toNumber(
-      pickField(norm, ['Selling Price', 'Sale Price', 'Price', 'Rate'])
+    const sellingPriceRaw = toNumber(
+      pickField(norm, ['Selling Price', 'Sale Price', 'Price', 'Rate']),
+      0
     );
+    const purchasePrice = Number.isFinite(purchasePriceRaw) && purchasePriceRaw >= 0 ? purchasePriceRaw : 0;
+    const sellingPrice = Number.isFinite(sellingPriceRaw) && sellingPriceRaw >= 0 ? sellingPriceRaw : 0;
     const mrpVal = toNumber(pickField(norm, ['MRP', 'Max Retail Price']), sellingPrice);
     const quantity = Math.floor(
       toNumber(pickField(norm, ['Quantity', 'Available Quantity', 'Qty', 'Stock']), 0)
@@ -150,7 +154,7 @@ export function parseProductExcelRows(rawRows: Array<Record<string, unknown>>): 
       pickField(norm, ['Expiry Date', 'Expiry', 'Exp Date', 'Exp'])
     );
     const batchNumber = String(
-      pickField(norm, ['Batch Number', 'Batch', 'Batch No', 'Lot']) ?? 'BATCH-01'
+      pickField(norm, ['Batch Number', 'Batch', 'Batch No', 'Lot']) ?? ''
     ).trim();
     const gstRate = toNumber(pickField(norm, ['GST Rate', 'GST', 'Tax Rate', 'GST %']), 18);
 
@@ -160,21 +164,6 @@ export function parseProductExcelRows(rawRows: Array<Record<string, unknown>>): 
     }
     if (!barcode) {
       errors.push({ rowNumber, message: `Missing Barcode for "${name}".` });
-      return;
-    }
-    if (!Number.isFinite(purchasePrice) || purchasePrice < 0) {
-      errors.push({ rowNumber, message: `Invalid Purchase Price for "${name}".` });
-      return;
-    }
-    if (!Number.isFinite(sellingPrice) || sellingPrice < 0) {
-      errors.push({ rowNumber, message: `Invalid Selling Price for "${name}".` });
-      return;
-    }
-    if (!expiryDate) {
-      errors.push({
-        rowNumber,
-        message: `Missing or invalid Expiry Date (use YYYY-MM-DD) for "${name}".`,
-      });
       return;
     }
 

@@ -46,12 +46,22 @@ export function downloadInvoicePdf(invoice: Invoice) {
   doc.text('Billed To:', 40, 122);
   doc.setFont('helvetica', 'normal');
   doc.text(invoice.customerName, 40, 138);
+  let leftY = 154;
   if (invoice.customerMobile) {
-    doc.text(`Mobile: ${invoice.customerMobile}`, 40, 154);
+    doc.text(`Mobile: ${invoice.customerMobile}`, 40, leftY);
+    leftY += 16;
+  }
+  const deliveryAddr = invoice.customerAddress?.trim();
+  if (deliveryAddr) {
+    doc.setFontSize(9.5);
+    const addrLines = doc.splitTextToSize(`Delivery Address: ${deliveryAddr}`, 255) as string[];
+    doc.text(addrLines, 40, leftY);
+    leftY += addrLines.length * 13;
+    doc.setFontSize(11);
   }
   doc.text(
     `Supply Type: ${
-      invoice.gstType === 'IGST' ? 'Inter-State (IGST)' : 'Intra-State Assam (CGST + SGST)'
+      invoice.gstType === 'IGST' ? 'Inter-State (IGST)' : 'Intra-State (CGST + SGST)'
     }`,
     320,
     138
@@ -59,7 +69,7 @@ export function downloadInvoicePdf(invoice: Invoice) {
 
   const items = invoice.items || [];
   autoTable(doc, {
-    startY: 175,
+    startY: Math.max(175, leftY + 8),
     head: [['Item', 'Barcode', 'Qty', 'Rate', 'GST %', 'Taxable', 'GST', 'Total']],
     body: items.map((it) => [
       it.productName,

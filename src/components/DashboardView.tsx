@@ -4,29 +4,50 @@ import {
   ArrowUpRight,
   Package,
   Receipt,
+  Trash2,
   TrendingUp,
   Users,
 } from 'lucide-react';
-import type { AppTab, DashboardData, Invoice } from '../types/store';
+import type { AppTab, DashboardData, Invoice, UserRole } from '../types/store';
+import { apiFetch } from '../utils/api';
 import { formatINR } from '../utils/billingMath';
 
 interface DashboardViewProps {
   data: DashboardData | null;
   loading: boolean;
+  userRole?: UserRole;
   onNavigate: (tab: AppTab) => void;
   onInspectInvoice: (invoiceId: number) => void;
+  onRefresh?: () => void;
 }
 
 export function DashboardView({
   data,
   loading,
+  userRole,
   onNavigate,
   onInspectInvoice,
+  onRefresh,
 }: DashboardViewProps) {
   const [chartMetric, setChartMetric] = useState<'sales' | 'profit' | 'expenses'>(
     'sales'
   );
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [deletingInvoiceId, setDeletingInvoiceId] = useState<number | null>(null);
+
+  async function handleDeleteInvoice(invId: number) {
+    setDeletingInvoiceId(invId);
+    try {
+      await apiFetch(`/api/invoices/${invId}`, { method: 'DELETE' });
+      setConfirmDeleteId(null);
+      onRefresh?.();
+    } catch {
+      setConfirmDeleteId(null);
+    } finally {
+      setDeletingInvoiceId(null);
+    }
+  }
 
   if (loading && !data) {
     return (
@@ -112,7 +133,7 @@ export function DashboardView({
       </div>
 
       {/* Primary KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="p-4 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)]">
           <div className="text-xs text-[var(--pg-muted)]">Today&apos;s Sales</div>
           <div className="mt-2 font-mono text-xl font-semibold text-[var(--pg-text)] tabular-nums">
@@ -130,6 +151,16 @@ export function DashboardView({
           </div>
           <div className="mt-1.5 text-[11px] text-[var(--pg-muted)]">
             Current month gross
+          </div>
+        </div>
+
+        <div className="p-4 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)]">
+          <div className="text-xs text-[var(--pg-muted)]">Monthly Purchase</div>
+          <div className="mt-2 font-mono text-xl font-semibold text-[var(--pg-text)] tabular-nums">
+            {formatINR(kpis.monthlyPurchases)}
+          </div>
+          <div className="mt-1.5 text-[11px] text-[var(--pg-muted)]">
+            Stock bought this month
           </div>
         </div>
 
@@ -154,6 +185,34 @@ export function DashboardView({
           </div>
           <div className="mt-1.5 text-[11px] text-[var(--pg-muted)]">
             Rent, power &amp; freight
+          </div>
+        </div>
+
+        <div className="p-4 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)]">
+          <div className="text-xs text-[var(--pg-muted)]">Available Profit</div>
+          <div
+            className={`mt-2 font-mono text-xl font-semibold tabular-nums ${
+              kpis.availableProfit >= 0 ? 'text-[var(--pg-positive)]' : 'text-[var(--pg-danger)]'
+            }`}
+          >
+            {formatINR(kpis.availableProfit)}
+          </div>
+          <div className="mt-1.5 text-[11px] text-[var(--pg-muted)]">
+            Monthly net profit − purchase
+          </div>
+        </div>
+
+        <div className="p-4 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)]">
+          <div className="text-xs text-[var(--pg-muted)]">Customer Total Credit</div>
+          <div
+            className={`mt-2 font-mono text-xl font-semibold tabular-nums ${
+              kpis.totalCustomerCredit > 0 ? 'text-[var(--pg-warn)]' : 'text-[var(--pg-positive)]'
+            }`}
+          >
+            {formatINR(kpis.totalCustomerCredit)}
+          </div>
+          <div className="mt-1.5 text-[11px] text-[var(--pg-muted)]">
+            Total pending customer dues
           </div>
         </div>
 
@@ -382,7 +441,10 @@ export function DashboardView({
                     <th className="py-2 pr-3 font-medium">Invoice</th>
                     <th className="py-2 px-3 font-medium">Customer</th>
                     <th className="py-2 px-3 font-medium">Mode</th>
-                    <th className="py-2 pl-3 font-medium text-right">Amount</th>
+                    <th className="py-2 px-3 font-medium text-right">Amount</th>
+                    {userRole === 'admin' && (
+                      <th className="py-2 pl-2 font-medium text-right">Action</th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--pg-border)]">
@@ -402,9 +464,41 @@ export function DashboardView({
                       </td>
                       <td className="py-2.5 px-3 text-[var(--pg-text)]">{inv.customerName}</td>
                       <td className="py-2.5 px-3 text-[var(--pg-muted)]">{inv.paymentMethod}</td>
-                      <td className="py-2.5 pl-3 text-right font-mono font-semibold text-[var(--pg-text)] tabular-nums">
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-[var(--pg-text)] tabular-nums">
                         {formatINR(inv.totalAmount)}
                       </td>
+                      {userRole === 'admin' && (
+                        <td className="py-2.5 pl-2 text-right whitespace-nowrap">
+                          {confirmDeleteId === inv.id ? (
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                disabled={deletingInvoiceId === inv.id}
+                                onClick={() => handleDeleteInvoice(inv.id)}
+                                className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
+                              >
+                                {deletingInvoiceId === inv.id ? '...' : 'Confirm'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
+                              >
+                                No
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(inv.id)}
+                              aria-label={`Delete invoice ${inv.invoiceNumber}`}
+                              className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-[var(--pg-muted)] hover:text-[var(--pg-danger)]"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

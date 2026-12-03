@@ -43,6 +43,7 @@ export interface BackupInvoiceRow {
   customerId?: number | null;
   customerName: string;
   customerMobile?: string;
+  customerAddress?: string;
   gstType?: string;
   subtotal: string | number;
   discountAmount?: string | number;
@@ -62,7 +63,7 @@ export interface BackupInvoiceRow {
 export interface BackupInvoiceItemRow {
   id?: number;
   invoiceId: number;
-  productId: number;
+  productId: number | null;
   productName: string;
   barcode: string;
   quantity: number;
@@ -105,7 +106,7 @@ export interface BackupPurchaseRow {
 export interface BackupPurchaseItemRow {
   id?: number;
   purchaseId: number;
-  productId: number;
+  productId: number | null;
   productName: string;
   quantity: number;
   unitCost: string | number;

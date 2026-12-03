@@ -20,7 +20,6 @@ import {
   type ExcelParseError,
   type ParsedProductRow,
 } from '../utils/excelImport';
-import { CATEGORY_DEFAULT_IMAGES, ProductThumbnail } from './BrandMark';
 
 interface ProductsViewProps {
   products: Product[];
@@ -33,7 +32,6 @@ interface ProductFormState {
   name: string;
   brand: string;
   category: string;
-  imageUrl: string;
   purchasePrice: string;
   sellingPrice: string;
   mrp: string;
@@ -48,13 +46,12 @@ interface ProductFormState {
 const EMPTY_FORM: ProductFormState = {
   name: '',
   brand: '',
-  category: 'Whey Protein',
-  imageUrl: '',
+  category: '',
   purchasePrice: '',
   sellingPrice: '',
   mrp: '',
-  quantity: '10',
-  lowStockThreshold: '5',
+  quantity: '',
+  lowStockThreshold: '',
   barcode: '',
   expiryDate: '',
   batchNumber: '',
@@ -108,7 +105,6 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
   function openAddModal() {
     setForm({
       ...EMPTY_FORM,
-      barcode: `890600${Math.floor(100000 + Math.random() * 900000)}`,
     });
     setError(null);
     setModalOpen(true);
@@ -120,7 +116,6 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
       name: p.name,
       brand: p.brand,
       category: p.category,
-      imageUrl: p.imageUrl,
       purchasePrice: p.purchasePrice,
       sellingPrice: p.sellingPrice,
       mrp: p.mrp,
@@ -204,24 +199,69 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setSaving(true);
     setError(null);
+
+    if (!form.name.trim()) {
+      setError('Product Name is required.');
+      return;
+    }
+    if (!form.category.trim()) {
+      setError('Category is required.');
+      return;
+    }
+    if (
+      form.purchasePrice.trim() === '' ||
+      !Number.isFinite(Number(form.purchasePrice)) ||
+      Number(form.purchasePrice) < 0
+    ) {
+      setError('Purchase Price is required.');
+      return;
+    }
+    if (
+      form.mrp.trim() === '' ||
+      !Number.isFinite(Number(form.mrp)) ||
+      Number(form.mrp) < 0
+    ) {
+      setError('MRP is required.');
+      return;
+    }
+    if (
+      form.quantity.trim() === '' ||
+      !Number.isFinite(Number(form.quantity)) ||
+      Number(form.quantity) < 0
+    ) {
+      setError('Available Quantity is required.');
+      return;
+    }
+
+    setSaving(true);
     try {
+      const sellingNum =
+        form.sellingPrice.trim() === '' ? 0 : Math.max(0, Number(form.sellingPrice) || 0);
+      const purchaseNum = Math.max(0, Number(form.purchasePrice));
+      const mrpNum = Math.max(0, Number(form.mrp));
+      const qtyNum = Math.max(0, Math.floor(Number(form.quantity)));
+      const threshNum =
+        form.lowStockThreshold.trim() === ''
+          ? 5
+          : Math.max(1, Math.floor(Number(form.lowStockThreshold) || 5));
+      const gstNum =
+        form.gstRate.trim() === '' ? 18 : Math.max(0, Number(form.gstRate) || 0);
+
       const payload = {
-        name: form.name,
-        brand: form.brand,
-        category: form.category,
-        imageUrl:
-          form.imageUrl.trim() || CATEGORY_DEFAULT_IMAGES[form.category] || '',
-        purchasePrice: Number(form.purchasePrice),
-        sellingPrice: Number(form.sellingPrice),
-        mrp: Number(form.mrp),
-        quantity: Number(form.quantity),
-        lowStockThreshold: Number(form.lowStockThreshold),
-        barcode: form.barcode,
-        expiryDate: form.expiryDate,
-        batchNumber: form.batchNumber,
-        gstRate: Number(form.gstRate),
+        name: form.name.trim(),
+        brand: form.brand.trim(),
+        category: form.category.trim(),
+        imageUrl: '',
+        purchasePrice: purchaseNum,
+        sellingPrice: sellingNum,
+        mrp: mrpNum,
+        quantity: qtyNum,
+        lowStockThreshold: threshNum,
+        barcode: form.barcode.trim(),
+        expiryDate: form.expiryDate.trim(),
+        batchNumber: form.batchNumber.trim(),
+        gstRate: gstNum,
       };
 
       if (form.id) {
@@ -388,33 +428,25 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
                 filtered.map((p) => (
                   <tr key={p.id} className="hover:bg-[var(--pg-hover)] transition-colors">
                     <td className="py-3 px-4">
-                      <div className="flex items-center gap-3">
-                        <ProductThumbnail
-                          src={p.imageUrl}
-                          category={p.category}
-                          alt={p.name}
-                          className="w-10 h-10"
-                        />
-                        <div className="min-w-0">
-                          <div className="font-medium text-[var(--pg-text)] truncate max-w-[230px]">
-                            {p.name}
-                          </div>
-                          <div className="text-[11px] text-[var(--pg-muted)]">
-                            {p.brand} · {p.category}
-                          </div>
+                      <div className="min-w-0">
+                        <div className="font-medium text-[var(--pg-text)] truncate max-w-[260px]">
+                          {p.name}
+                        </div>
+                        <div className="text-[11px] text-[var(--pg-muted)]">
+                          {p.brand ? `${p.brand} · ` : ''}{p.category}
                         </div>
                       </div>
                     </td>
                     <td className="py-3 px-3 font-mono text-[var(--pg-text-2)]">
-                      <div>{p.barcode}</div>
-                      <div className="text-[11px] text-[var(--pg-muted)]">{p.batchNumber}</div>
+                      <div>{p.barcode || '—'}</div>
+                      <div className="text-[11px] text-[var(--pg-muted)]">{p.batchNumber || '—'}</div>
                     </td>
                     <td className="py-3 px-3 text-right font-mono text-[var(--pg-text-2)] tabular-nums">
                       {formatINR(p.purchasePrice)}
                     </td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums">
                       <div className="text-[var(--pg-accent-text)] font-semibold">
-                        {formatINR(p.sellingPrice)}
+                        {Number(p.sellingPrice) > 0 ? formatINR(p.sellingPrice) : 'Flexible'}
                       </div>
                       <div className="text-[11px] text-[var(--pg-muted)]">
                         MRP {formatINR(p.mrp)}
@@ -451,7 +483,7 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
                               : 'text-[var(--pg-text-2)]'
                         }
                       >
-                        {p.expiryDate}
+                        {p.expiryDate || '—'}
                       </div>
                       {p.alerts.isExpired && (
                         <div className="text-[11px] text-[var(--pg-danger)]">Expired</div>
@@ -706,41 +738,48 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
               </button>
             </div>
 
+            <p className="text-[11px] text-[var(--pg-muted)]">
+              Fields marked <strong>*</strong> (Product Name, Category, Purchase Price, MRP, Available Quantity) are required. Selling price &amp; other fields are optional.
+            </p>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
               <div>
                 <label htmlFor="p-name" className="block text-[var(--pg-text-2)] mb-1">
-                  Product Name
+                  Product Name *
                 </label>
                 <input
                   id="p-name"
                   required
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
+                  placeholder="e.g. Gold Standard Whey 5lb"
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
                 />
               </div>
               <div>
                 <label htmlFor="p-brand" className="block text-[var(--pg-text-2)] mb-1">
-                  Brand Name
+                  Brand Name (optional)
                 </label>
                 <input
                   id="p-brand"
-                  required
                   value={form.brand}
                   onChange={(e) => setForm({ ...form, brand: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
+                  placeholder="Optional"
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
                 />
               </div>
               <div>
                 <label htmlFor="p-cat" className="block text-[var(--pg-text-2)] mb-1">
-                  Category
+                  Category *
                 </label>
                 <select
                   id="p-cat"
+                  required
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
                   className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
                 >
+                  <option value="">Select Category</option>
                   {PRODUCT_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -750,68 +789,70 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
               </div>
               <div>
                 <label htmlFor="p-barcode" className="block text-[var(--pg-text-2)] mb-1">
-                  Barcode
+                  Barcode (optional)
                 </label>
                 <input
                   id="p-barcode"
-                  required
                   value={form.barcode}
                   onChange={(e) => setForm({ ...form, barcode: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
+                  placeholder="Optional (leave blank if none)"
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
                 />
               </div>
               <div>
                 <label htmlFor="p-buy" className="block text-[var(--pg-text-2)] mb-1">
-                  Purchase Price (₹)
+                  Purchase Price (₹) *
                 </label>
                 <input
                   id="p-buy"
+                  required
                   type="number"
                   step="0.01"
                   min={0}
-                  required
                   value={form.purchasePrice}
                   onChange={(e) =>
                     setForm({ ...form, purchasePrice: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
+                  placeholder="Enter purchase price"
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
                 />
               </div>
               <div>
                 <label htmlFor="p-sell" className="block text-[var(--pg-text-2)] mb-1">
-                  Selling Price (₹)
+                  Default Selling Price (₹, optional)
                 </label>
                 <input
                   id="p-sell"
                   type="number"
                   step="0.01"
                   min={0}
-                  required
                   value={form.sellingPrice}
                   onChange={(e) =>
                     setForm({ ...form, sellingPrice: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
+                  placeholder="0 (editable at POS)"
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
                 />
               </div>
               <div>
                 <label htmlFor="p-mrp" className="block text-[var(--pg-text-2)] mb-1">
-                  MRP (₹)
+                  MRP (₹) *
                 </label>
                 <input
                   id="p-mrp"
+                  required
                   type="number"
                   step="0.01"
                   min={0}
-                  required
                   value={form.mrp}
                   onChange={(e) => setForm({ ...form, mrp: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
+                  placeholder="Enter MRP"
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
                 />
               </div>
               <div>
                 <label htmlFor="p-gst" className="block text-[var(--pg-text-2)] mb-1">
-                  GST Rate (%)
+                  GST Rate (%, optional)
                 </label>
                 <select
                   id="p-gst"
@@ -828,73 +869,61 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
               </div>
               <div>
                 <label htmlFor="p-qty" className="block text-[var(--pg-text-2)] mb-1">
-                  Available Quantity
+                  Available Quantity *
                 </label>
                 <input
                   id="p-qty"
+                  required
                   type="number"
                   min={0}
-                  required
                   value={form.quantity}
                   onChange={(e) => setForm({ ...form, quantity: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
+                  placeholder="Enter stock quantity"
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
                 />
               </div>
               <div>
                 <label htmlFor="p-thresh" className="block text-[var(--pg-text-2)] mb-1">
-                  Low-Stock Alert Threshold
+                  Low-Stock Threshold (optional)
                 </label>
                 <input
                   id="p-thresh"
                   type="number"
                   min={1}
-                  required
                   value={form.lowStockThreshold}
                   onChange={(e) =>
                     setForm({ ...form, lowStockThreshold: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
+                  placeholder="5"
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
                 />
               </div>
               <div>
                 <label htmlFor="p-batch" className="block text-[var(--pg-text-2)] mb-1">
-                  Batch Number
+                  Batch Number (optional)
                 </label>
                 <input
                   id="p-batch"
-                  required
                   value={form.batchNumber}
                   onChange={(e) =>
                     setForm({ ...form, batchNumber: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
+                  placeholder="Optional"
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
                 />
               </div>
               <div>
                 <label htmlFor="p-expiry" className="block text-[var(--pg-text-2)] mb-1">
-                  Expiry Date
+                  Expiry Date (optional)
                 </label>
                 <input
                   id="p-expiry"
                   type="date"
-                  required
                   value={form.expiryDate}
                   onChange={(e) =>
                     setForm({ ...form, expiryDate: e.target.value })
                   }
                   className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label htmlFor="p-img" className="block text-[var(--pg-text-2)] mb-1">
-                  Product Image Path / URL (optional)
-                </label>
-                <input
-                  id="p-img"
-                  value={form.imageUrl}
-                  onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                  placeholder="Leave blank to use category studio photo"
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
                 />
               </div>
             </div>
@@ -932,9 +961,9 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
               Delete Product?
             </h3>
             <p className="text-xs text-[var(--pg-muted)] leading-relaxed">
-              Are you sure you want to remove{' '}
+              Are you sure you want to permanently delete{' '}
               <span className="text-[var(--pg-text)] font-medium">{deleteTarget.name}</span>?
-              Products linked to existing invoices cannot be removed.
+              Past invoices and reports will keep their saved bill details.
             </p>
             <div className="flex justify-end gap-2">
               <button

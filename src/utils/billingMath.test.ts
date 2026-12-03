@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildWhatsAppInvoiceMessage,
+  calculateAvailableProfit,
   calculateCartTotals,
   calculateProfitSummary,
+  formatInvoiceNumber,
   getStockAndExpiryStatus,
 } from './billingMath.ts';
 
@@ -117,3 +119,89 @@ test('buildWhatsAppInvoiceMessage formats invoice summary cleanly', () => {
   assert.match(msg, /Aman sai/);
   assert.match(msg, /UPI/);
 });
+
+test('calculateCartTotals supports flexible custom selling prices and empty expiry date', () => {
+  const customPriceTotals = calculateCartTotals(
+    [
+      {
+        productId: 9,
+        productName: 'Creatine Monohydrate',
+        barcode: 'PG-FLEX-1',
+        quantity: 2,
+        unitPrice: 950,
+        purchasePrice: 600,
+        gstRate: 18,
+      },
+    ],
+    0,
+    'percent',
+    'CGST_SGST'
+  );
+  assert.equal(customPriceTotals.totalAmount, 1900);
+  assert.equal(customPriceTotals.totalCost, 1200);
+
+  const noExpiry = getStockAndExpiryStatus(5, 5, '');
+  assert.equal(noExpiry.isExpired, false);
+  assert.equal(noExpiry.isNearExpiry, false);
+  assert.equal(noExpiry.isLowStock, true);
+});
+
+test('formatInvoiceNumber formats PG-YYYYMMDD-000001 invoice numbers sequentially', () => {
+  const d = '2026-12-03T10:00:00Z';
+  assert.equal(formatInvoiceNumber(1, d), 'PG-20261203-000001');
+  assert.equal(formatInvoiceNumber(2, d), 'PG-20261203-000002');
+  assert.equal(formatInvoiceNumber(45, d), 'PG-20261203-000045');
+  assert.equal(formatInvoiceNumber(123456, d), 'PG-20261203-123456');
+  assert.equal(formatInvoiceNumber(1000005, d), 'PG-20261203-1000005');
+
+  const msgWithAddr = buildWhatsAppInvoiceMessage({
+    invoiceNumber: formatInvoiceNumber(1, d),
+    customerName: 'Rahul Das',
+    customerAddress: 'Zoo Road Tiniali, Guwahati',
+    createdAt: d,
+    items: [{ productName: 'Whey 2kg', quantity: 1, lineTotal: 4500 }],
+    subtotal: 3813.56,
+    discountAmount: 0,
+    totalTax: 686.44,
+    totalAmount: 4500,
+    paymentMethod: 'UPI',
+  });
+  assert.match(msgWithAddr, /Invoice: \*PG-20261203-000001\*/);
+  assert.match(msgWithAddr, /Delivery Address: Zoo Road Tiniali, Guwahati/);
+});
+
+test('calculateAvailableProfit subtracts monthly purchases from monthly net profit without double-counting expenses', () => {
+  assert.equal(
+    calculateAvailableProfit({
+      monthlyNetProfit: 21500,
+      monthlyPurchases: 10000,
+    }),
+    11500
+  );
+
+  assert.equal(
+    calculateAvailableProfit({
+      monthlyNetProfit: -1000,
+      monthlyPurchases: 0,
+    }),
+    -1000
+  );
+
+  assert.equal(
+    calculateAvailableProfit({
+      monthlyNetProfit: 1196,
+      monthlyPurchases: 17280,
+    }),
+    -16084
+  );
+
+  assert.equal(
+    calculateAvailableProfit({
+      monthlyNetProfit: 900.4,
+      monthlyPurchases: 200.2,
+    }),
+    700.2
+  );
+});
+
+

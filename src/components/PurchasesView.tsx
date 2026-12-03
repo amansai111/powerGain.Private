@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { IndianRupee, Plus, Trash2, Truck, X } from 'lucide-react';
-import type { Product, Purchase, Supplier } from '../types/store';
+import type { Product, Purchase, Supplier, UserRole } from '../types/store';
 import { apiFetch } from '../utils/api';
 import { formatINR } from '../utils/billingMath';
 
@@ -8,6 +8,7 @@ interface PurchasesViewProps {
   suppliers: Supplier[];
   purchases: Purchase[];
   products: Product[];
+  userRole: UserRole;
   onRefresh: () => void;
 }
 
@@ -23,10 +24,15 @@ export function PurchasesView({
   suppliers,
   purchases,
   products,
+  userRole,
   onRefresh,
 }: PurchasesViewProps) {
   const [subTab, setSubTab] = useState<'purchases' | 'suppliers'>('purchases');
   const [error, setError] = useState<string | null>(null);
+  const [confirmDeletePurchaseId, setConfirmDeletePurchaseId] = useState<number | null>(null);
+  const [deletingPurchaseId, setDeletingPurchaseId] = useState<number | null>(null);
+  const [confirmDeleteSupplierId, setConfirmDeleteSupplierId] = useState<number | null>(null);
+  const [deletingSupplierId, setDeletingSupplierId] = useState<number | null>(null);
 
   // New Supplier Modal
   const [showSupplierModal, setShowSupplierModal] = useState(false);
@@ -186,6 +192,36 @@ export function PurchasesView({
     }
   }
 
+  async function handleDeletePurchase(id: number) {
+    setDeletingPurchaseId(id);
+    setError(null);
+    try {
+      await apiFetch(`/api/purchases/${id}`, { method: 'DELETE' });
+      setConfirmDeletePurchaseId(null);
+      onRefresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete purchase.');
+      setConfirmDeletePurchaseId(null);
+    } finally {
+      setDeletingPurchaseId(null);
+    }
+  }
+
+  async function handleDeleteSupplier(id: number) {
+    setDeletingSupplierId(id);
+    setError(null);
+    try {
+      await apiFetch(`/api/suppliers/${id}`, { method: 'DELETE' });
+      setConfirmDeleteSupplierId(null);
+      onRefresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete supplier.');
+      setConfirmDeleteSupplierId(null);
+    } finally {
+      setDeletingSupplierId(null);
+    }
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -269,12 +305,18 @@ export function PurchasesView({
                   <th className="py-3 px-3 font-medium text-right">Total</th>
                   <th className="py-3 px-3 font-medium text-right">Paid</th>
                   <th className="py-3 px-4 font-medium text-right">Status</th>
+                  {userRole === 'admin' && (
+                    <th className="py-3 px-4 font-medium text-right">Action</th>
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--pg-border)]">
                 {purchases.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-[var(--pg-muted)]">
+                    <td
+                      colSpan={userRole === 'admin' ? 8 : 7}
+                      className="py-12 text-center text-[var(--pg-muted)]"
+                    >
                       No purchase invoices recorded yet. Add a supplier and products first.
                     </td>
                   </tr>
@@ -319,6 +361,38 @@ export function PurchasesView({
                           {po.paymentStatus}
                         </span>
                       </td>
+                      {userRole === 'admin' && (
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          {confirmDeletePurchaseId === po.id ? (
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                disabled={deletingPurchaseId === po.id}
+                                onClick={() => handleDeletePurchase(po.id)}
+                                className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
+                              >
+                                {deletingPurchaseId === po.id ? '...' : 'Confirm'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeletePurchaseId(null)}
+                                className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
+                              >
+                                No
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeletePurchaseId(po.id)}
+                              aria-label={`Delete purchase ${po.purchaseNumber}`}
+                              className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-[var(--pg-muted)] hover:text-[var(--pg-danger)]"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </td>
+                      )}
                     </tr>
                   ))
                 )}
@@ -379,22 +453,53 @@ export function PurchasesView({
                         >
                           {formatINR(payable)}
                         </td>
-                        <td className="py-3 px-4 text-right">
-                          {payable > 0 ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setPaySupplierTarget(s);
-                                setSupPayAmt(String(payable));
-                              }}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--pg-accent-soft)] hover:opacity-90 border border-[var(--pg-accent)]/40 text-[var(--pg-accent-text)] text-xs font-semibold"
-                            >
-                              <IndianRupee className="w-3 h-3" />
-                              Pay Vendor
-                            </button>
-                          ) : (
-                            <span className="text-[var(--pg-muted)]">Settled</span>
-                          )}
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-2">
+                            {payable > 0 ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPaySupplierTarget(s);
+                                  setSupPayAmt(String(payable));
+                                }}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--pg-accent-soft)] hover:opacity-90 border border-[var(--pg-accent)]/40 text-[var(--pg-accent-text)] text-xs font-semibold"
+                              >
+                                <IndianRupee className="w-3 h-3" />
+                                Pay Vendor
+                              </button>
+                            ) : (
+                              <span className="text-[var(--pg-muted)]">Settled</span>
+                            )}
+                            {userRole === 'admin' &&
+                              (confirmDeleteSupplierId === s.id ? (
+                                <div className="inline-flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    disabled={deletingSupplierId === s.id}
+                                    onClick={() => handleDeleteSupplier(s.id)}
+                                    className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
+                                  >
+                                    {deletingSupplierId === s.id ? '...' : 'Confirm'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteSupplierId(null)}
+                                    className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
+                                  >
+                                    No
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteSupplierId(s.id)}
+                                  aria-label={`Delete supplier ${s.name}`}
+                                  className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-[var(--pg-muted)] hover:text-[var(--pg-danger)]"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              ))}
+                          </div>
                         </td>
                       </tr>
                     );

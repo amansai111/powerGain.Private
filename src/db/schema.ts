@@ -32,7 +32,7 @@ export const products = pgTable('products', {
   mrp: numeric('mrp', { precision: 12, scale: 2 }).notNull(),
   quantity: integer('quantity').notNull().default(0),
   lowStockThreshold: integer('low_stock_threshold').notNull().default(5),
-  barcode: text('barcode').notNull().unique(),
+  barcode: text('barcode').notNull().default(''),
   expiryDate: text('expiry_date').notNull(), // YYYY-MM-DD
   batchNumber: text('batch_number').notNull(),
   gstRate: numeric('gst_rate', { precision: 5, scale: 2 }).notNull().default('18.00'),
@@ -68,6 +68,7 @@ export const invoices = pgTable('invoices', {
   customerId: integer('customer_id').references(() => customers.id, { onDelete: 'set null' }),
   customerName: text('customer_name').notNull(),
   customerMobile: text('customer_mobile').notNull().default(''),
+  customerAddress: text('customer_address').notNull().default(''),
   gstType: text('gst_type').notNull().default('CGST_SGST'), // 'CGST_SGST' | 'IGST'
   subtotal: numeric('subtotal', { precision: 12, scale: 2 }).notNull(),
   discountAmount: numeric('discount_amount', { precision: 12, scale: 2 }).notNull().default('0.00'),
@@ -90,8 +91,7 @@ export const invoiceItems = pgTable('invoice_items', {
     .references(() => invoices.id, { onDelete: 'cascade' })
     .notNull(),
   productId: integer('product_id')
-    .references(() => products.id, { onDelete: 'restrict' })
-    .notNull(),
+    .references(() => products.id, { onDelete: 'set null' }),
   productName: text('product_name').notNull(),
   barcode: text('barcode').notNull(),
   quantity: integer('quantity').notNull(),
@@ -139,8 +139,7 @@ export const purchaseItems = pgTable('purchase_items', {
     .references(() => purchases.id, { onDelete: 'cascade' })
     .notNull(),
   productId: integer('product_id')
-    .references(() => products.id, { onDelete: 'restrict' })
-    .notNull(),
+    .references(() => products.id, { onDelete: 'set null' }),
   productName: text('product_name').notNull(),
   quantity: integer('quantity').notNull(),
   unitCost: numeric('unit_cost', { precision: 12, scale: 2 }).notNull(),
@@ -172,6 +171,11 @@ export const expenses = pgTable('expenses', {
   notes: text('notes').notNull().default(''),
   createdByUid: text('created_by_uid').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const storeCounters = pgTable('store_counters', {
+  key: text('key').primaryKey(),
+  value: integer('value').notNull().default(0),
 });
 
 // Relations

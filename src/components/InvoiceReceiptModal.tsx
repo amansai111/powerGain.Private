@@ -1,17 +1,45 @@
 import { useState } from 'react';
-import { Check, Download, MessageCircle, Printer, X } from 'lucide-react';
-import type { Invoice } from '../types/store';
+import { Check, Download, MessageCircle, Printer, Trash2, X } from 'lucide-react';
+import type { Invoice, UserRole } from '../types/store';
+import { apiFetch } from '../utils/api';
 import { buildWhatsAppInvoiceMessage, formatINR } from '../utils/billingMath';
 import { downloadInvoicePdf } from '../utils/exportUtils';
 import { STORE_INFO } from '../utils/theme';
 
 interface InvoiceReceiptModalProps {
   invoice: Invoice;
+  userRole?: UserRole;
   onClose: () => void;
+  onDeleted?: () => void;
 }
 
-export function InvoiceReceiptModal({ invoice, onClose }: InvoiceReceiptModalProps) {
+export function InvoiceReceiptModal({
+  invoice,
+  userRole,
+  onClose,
+  onDeleted,
+}: InvoiceReceiptModalProps) {
   const [copiedMsg, setCopiedMsg] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  async function handleDeleteInvoice() {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await apiFetch(`/api/invoices/${invoice.id}`, {
+        method: 'DELETE',
+      });
+      onDeleted?.();
+      onClose();
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Failed to delete invoice.');
+      setConfirmingDelete(false);
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   const handlePrint = () => {
     window.print();
@@ -22,6 +50,7 @@ export function InvoiceReceiptModal({ invoice, onClose }: InvoiceReceiptModalPro
     const text = buildWhatsAppInvoiceMessage({
       invoiceNumber: invoice.invoiceNumber,
       customerName: invoice.customerName,
+      customerAddress: invoice.customerAddress,
       createdAt: invoice.createdAt,
       items: items.map((i) => ({
         productName: i.productName,
@@ -83,7 +112,7 @@ export function InvoiceReceiptModal({ invoice, onClose }: InvoiceReceiptModalPro
               Saved to database · Inventory updated
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handlePrint}
@@ -117,6 +146,38 @@ export function InvoiceReceiptModal({ invoice, onClose }: InvoiceReceiptModalPro
                 </>
               )}
             </button>
+            {userRole === 'admin' && (
+              confirmingDelete ? (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={handleDeleteInvoice}
+                    className="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap"
+                  >
+                    {deleting ? 'Deleting...' : 'Confirm Delete'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={() => setConfirmingDelete(false)}
+                    className="px-2.5 py-2 rounded-lg bg-[var(--pg-surface)] border border-[var(--pg-border)] text-xs text-[var(--pg-text-2)]"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmingDelete(true)}
+                  aria-label={`Delete invoice ${invoice.invoiceNumber}`}
+                  className="px-3 py-2 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border-strong)] text-xs font-medium text-[var(--pg-danger)] flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Delete
+                </button>
+              )
+            )}
             <button
               type="button"
               onClick={onClose}
@@ -127,6 +188,15 @@ export function InvoiceReceiptModal({ invoice, onClose }: InvoiceReceiptModalPro
             </button>
           </div>
         </div>
+
+        {deleteError && (
+          <div
+            role="alert"
+            className="no-print mx-5 mt-3 px-3.5 py-2 rounded-lg bg-[var(--pg-alert-bg)] border border-[var(--pg-alert-border)] text-[var(--pg-alert-text)] text-xs"
+          >
+            {deleteError}
+          </div>
+        )}
 
         {/* Printable Invoice Body */}
         <div className="print-only p-6 space-y-5 text-sm">
@@ -152,15 +222,23 @@ export function InvoiceReceiptModal({ invoice, onClose }: InvoiceReceiptModalPro
             </div>
           </div>
 
-          <div className="flex flex-wrap justify-between gap-2 text-xs">
-            <div>
-              <span className="text-[var(--pg-muted)]">Customer: </span>
-              <span className="text-[var(--pg-text)] font-medium">{invoice.customerName}</span>
-            </div>
-            {invoice.customerMobile && (
+          <div className="space-y-1.5 text-xs">
+            <div className="flex flex-wrap justify-between gap-2">
               <div>
-                <span className="text-[var(--pg-muted)]">Mobile: </span>
-                <span className="font-mono text-[var(--pg-text-2)]">{invoice.customerMobile}</span>
+                <span className="text-[var(--pg-muted)]">Customer: </span>
+                <span className="text-[var(--pg-text)] font-medium">{invoice.customerName}</span>
+              </div>
+              {invoice.customerMobile && (
+                <div>
+                  <span className="text-[var(--pg-muted)]">Mobile: </span>
+                  <span className="font-mono text-[var(--pg-text-2)]">{invoice.customerMobile}</span>
+                </div>
+              )}
+            </div>
+            {invoice.customerAddress && invoice.customerAddress.trim() !== '' && (
+              <div className="px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text-2)]">
+                <span className="text-[var(--pg-muted)] font-medium">Delivery Address: </span>
+                <span className="text-[var(--pg-text)]">{invoice.customerAddress}</span>
               </div>
             )}
           </div>
@@ -182,7 +260,9 @@ export function InvoiceReceiptModal({ invoice, onClose }: InvoiceReceiptModalPro
                   <tr key={item.id}>
                     <td className="py-2.5 px-3 font-sans text-[var(--pg-text)]">
                       <div>{item.productName}</div>
-                      <div className="text-[11px] font-mono text-[var(--pg-muted)]">{item.barcode}</div>
+                      {item.barcode && (
+                        <div className="text-[11px] font-mono text-[var(--pg-muted)]">{item.barcode}</div>
+                      )}
                     </td>
                     <td className="py-2.5 px-3 text-right text-[var(--pg-text-2)]">{item.quantity}</td>
                     <td className="py-2.5 px-3 text-right text-[var(--pg-text-2)]">

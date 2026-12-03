@@ -1,16 +1,18 @@
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   CheckCircle2,
   Database,
   Download,
   FileSpreadsheet,
   FileText,
+  Search,
   Shield,
+  Trash2,
   Upload,
   UserPlus,
   X,
 } from 'lucide-react';
-import type { AuthUser, UserRole } from '../types/store';
+import type { AuthUser, Invoice, UserRole } from '../types/store';
 import { apiFetch, downloadAuthorizedFile } from '../utils/api';
 import {
   parseAndValidateBackup,
@@ -21,6 +23,8 @@ import { downloadReportExcel, downloadReportPdf } from '../utils/exportUtils';
 
 interface ReportsViewProps {
   userRole: UserRole;
+  invoices?: Invoice[];
+  onInspectInvoice?: (invoiceId: number) => void;
   onRefresh?: () => void;
 }
 
@@ -29,6 +33,7 @@ const REPORT_TABS = [
   { key: 'weekly', label: 'Weekly Sales' },
   { key: 'monthly', label: 'Monthly Sales' },
   { key: 'yearly', label: 'Yearly Sales' },
+  { key: 'bills', label: 'All Invoices' },
   { key: 'products', label: 'Product-wise Sales' },
   { key: 'pnl', label: 'Profit & Loss' },
   { key: 'stock', label: 'Stock Report' },
@@ -38,10 +43,18 @@ const REPORT_TABS = [
 
 type ReportKey = (typeof REPORT_TABS)[number]['key'];
 
-export function ReportsView({ userRole, onRefresh }: ReportsViewProps) {
+export function ReportsView({
+  userRole,
+  invoices = [],
+  onInspectInvoice,
+  onRefresh,
+}: ReportsViewProps) {
   const [activeReport, setActiveReport] = useState<ReportKey>('daily');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
+  const [billSearch, setBillSearch] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [deletingInvoiceId, setDeletingInvoiceId] = useState<number | null>(null);
   const [rows, setRows] = useState<Array<Record<string, string | number>>>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +73,11 @@ export function ReportsView({ userRole, onRefresh }: ReportsViewProps) {
   const [savingStaff, setSavingStaff] = useState(false);
 
   const loadReport = useCallback(async () => {
+    if (activeReport === 'bills') {
+      setLoading(false);
+      setError(null);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -77,6 +95,37 @@ export function ReportsView({ userRole, onRefresh }: ReportsViewProps) {
       setLoading(false);
     }
   }, [activeReport, fromDate, toDate]);
+
+  const filteredBills = useMemo(() => {
+    const q = billSearch.trim().toLowerCase();
+    return invoices.filter((inv) => {
+      const dateStr = new Date(inv.createdAt).toISOString().slice(0, 10);
+      if (fromDate && dateStr < fromDate) return false;
+      if (toDate && dateStr > toDate) return false;
+      if (!q) return true;
+      return (
+        inv.invoiceNumber.toLowerCase().includes(q) ||
+        inv.customerName.toLowerCase().includes(q) ||
+        inv.customerMobile.toLowerCase().includes(q) ||
+        (inv.customerAddress || '').toLowerCase().includes(q)
+      );
+    });
+  }, [invoices, billSearch, fromDate, toDate]);
+
+  async function handleDeleteInvoice(invId: number) {
+    setDeletingInvoiceId(invId);
+    setError(null);
+    try {
+      await apiFetch(`/api/invoices/${invId}`, { method: 'DELETE' });
+      setConfirmDeleteId(null);
+      onRefresh?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete invoice.');
+      setConfirmDeleteId(null);
+    } finally {
+      setDeletingInvoiceId(null);
+    }
+  }
 
   const loadUsers = useCallback(async () => {
     if (userRole !== 'admin') return;
@@ -97,6 +146,7 @@ export function ReportsView({ userRole, onRefresh }: ReportsViewProps) {
   }, [loadUsers]);
 
   const columns = rows.length > 0 ? Object.keys(rows[0]) : [];
+  const activeExportCount = activeReport === 'bills' ? filteredBills.length : rows.length;
 
   function formatCell(col: string, val: string | number): string {
     if (typeof val === 'number') {
@@ -125,6 +175,25 @@ export function ReportsView({ userRole, onRefresh }: ReportsViewProps) {
   }
 
   function handleExportPdf() {
+    if (activeReport === 'bills') {
+      if (filteredBills.length === 0) return;
+      downloadReportPdf(
+        'All Invoices',
+        ['Invoice #', 'Date', 'Customer', 'Mobile', 'Delivery Address', 'Mode', 'Total', 'Due'],
+        filteredBills.map((inv) => [
+          inv.invoiceNumber,
+          new Date(inv.createdAt).toLocaleDateString('en-IN'),
+          inv.customerName,
+          inv.customerMobile || '-',
+          inv.customerAddress || '-',
+          inv.paymentMethod,
+          formatINR(inv.totalAmount),
+          formatINR(inv.balanceDue),
+        ]),
+        'powergain-all-invoices.pdf'
+      );
+      return;
+    }
     if (rows.length === 0) return;
     const label =
       REPORT_TABS.find((t) => t.key === activeReport)?.label || 'Report';
@@ -139,6 +208,25 @@ export function ReportsView({ userRole, onRefresh }: ReportsViewProps) {
   }
 
   function handleExportExcel() {
+    if (activeReport === 'bills') {
+      if (filteredBills.length === 0) return;
+      downloadReportExcel(
+        'All Invoices',
+        'powergain-all-invoices.xlsx',
+        filteredBills.map((inv) => ({
+          InvoiceNumber: inv.invoiceNumber,
+          Date: new Date(inv.createdAt).toLocaleDateString('en-IN'),
+          CustomerName: inv.customerName,
+          CustomerMobile: inv.customerMobile || '',
+          DeliveryAddress: inv.customerAddress || '',
+          PaymentMode: inv.paymentMethod,
+          TotalAmount: Number(inv.totalAmount) || 0,
+          PaidAmount: Number(inv.paidAmount) || 0,
+          BalanceDue: Number(inv.balanceDue) || 0,
+        }))
+      );
+      return;
+    }
     if (rows.length === 0) return;
     const label =
       REPORT_TABS.find((t) => t.key === activeReport)?.label || 'Report';
@@ -261,7 +349,7 @@ export function ReportsView({ userRole, onRefresh }: ReportsViewProps) {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            disabled={rows.length === 0}
+            disabled={activeExportCount === 0}
             onClick={handleExportPdf}
             className="px-3.5 py-2 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border-strong)] disabled:opacity-40 text-xs font-medium text-[var(--pg-text)] flex items-center gap-1.5 whitespace-nowrap"
           >
@@ -270,7 +358,7 @@ export function ReportsView({ userRole, onRefresh }: ReportsViewProps) {
           </button>
           <button
             type="button"
-            disabled={rows.length === 0}
+            disabled={activeExportCount === 0}
             onClick={handleExportExcel}
             className="px-3.5 py-2 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] disabled:opacity-40 text-xs font-semibold text-[var(--pg-accent-fg)] flex items-center gap-1.5 whitespace-nowrap"
           >
@@ -348,13 +436,123 @@ export function ReportsView({ userRole, onRefresh }: ReportsViewProps) {
               Reset Dates
             </button>
           )}
+          {activeReport === 'bills' && (
+            <div className="relative flex-1 min-w-[200px] max-w-xs ml-auto">
+              <Search className="w-3.5 h-3.5 text-[var(--pg-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                aria-label="Search invoices"
+                value={billSearch}
+                onChange={(e) => setBillSearch(e.target.value)}
+                placeholder="Search invoice #, customer, address..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-xs text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
+              />
+            </div>
+          )}
         </div>
       </div>
 
       {/* Report Data Table */}
       <div className="rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)] overflow-hidden">
         <div className="overflow-x-auto">
-          {loading ? (
+          {activeReport === 'bills' ? (
+            filteredBills.length === 0 ? (
+              <div className="p-12 text-center text-xs text-[var(--pg-muted)]">
+                No invoices match the selected filters.
+              </div>
+            ) : (
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--pg-border)] bg-[var(--pg-sidebar)] text-[var(--pg-muted)]">
+                    <th className="py-3 px-4 font-medium">Invoice #</th>
+                    <th className="py-3 px-3 font-medium">Date</th>
+                    <th className="py-3 px-3 font-medium">Customer &amp; Delivery</th>
+                    <th className="py-3 px-3 font-medium">Mode</th>
+                    <th className="py-3 px-3 font-medium text-right">Total</th>
+                    <th className="py-3 px-3 font-medium text-right">Due</th>
+                    {userRole === 'admin' && (
+                      <th className="py-3 px-4 font-medium text-right">Action</th>
+                    )}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--pg-border)]">
+                  {filteredBills.map((inv) => (
+                    <tr key={inv.id} className="hover:bg-[var(--pg-hover)]">
+                      <td className="py-2.5 px-4 font-mono font-semibold text-[var(--pg-accent-text)] whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => onInspectInvoice?.(inv.id)}
+                          className="hover:underline text-left"
+                        >
+                          {inv.invoiceNumber}
+                        </button>
+                      </td>
+                      <td className="py-2.5 px-3 font-mono text-[var(--pg-muted)] whitespace-nowrap">
+                        {new Date(inv.createdAt).toLocaleDateString('en-IN')}
+                      </td>
+                      <td className="py-2.5 px-3 text-[var(--pg-text)]">
+                        <div className="font-medium">
+                          {inv.customerName}
+                          {inv.customerMobile ? (
+                            <span className="ml-2 font-mono text-[11px] text-[var(--pg-muted)]">
+                              {inv.customerMobile}
+                            </span>
+                          ) : null}
+                        </div>
+                        {inv.customerAddress && inv.customerAddress.trim() !== '' && (
+                          <div className="text-[11px] text-[var(--pg-muted)] truncate max-w-xs">
+                            Delivery: {inv.customerAddress}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 text-[var(--pg-text-2)] whitespace-nowrap">
+                        {inv.paymentMethod}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-[var(--pg-text)] tabular-nums whitespace-nowrap">
+                        {formatINR(inv.totalAmount)}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono text-[var(--pg-warn)] tabular-nums whitespace-nowrap">
+                        {formatINR(inv.balanceDue)}
+                      </td>
+                      {userRole === 'admin' && (
+                        <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                          {confirmDeleteId === inv.id ? (
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                disabled={deletingInvoiceId === inv.id}
+                                onClick={() => handleDeleteInvoice(inv.id)}
+                                className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
+                              >
+                                {deletingInvoiceId === inv.id ? '...' : 'Confirm'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
+                              >
+                                No
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(inv.id)}
+                              aria-label={`Delete invoice ${inv.invoiceNumber}`}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-danger)] font-medium"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              Delete
+                            </button>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )
+          ) : loading ? (
             <div className="p-12 text-center text-xs text-[var(--pg-muted)]">
               Generating report from PostgreSQL...
             </div>

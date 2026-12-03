@@ -59,9 +59,21 @@ function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
 
+export function formatInvoiceNumber(
+  sequence: number,
+  dateInput: Date | string = new Date()
+): string {
+  const safe = Math.max(1, Math.floor(sequence));
+  const seqPart = String(safe).padStart(6, '0');
+  const d = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+  const validDate = Number.isNaN(d.getTime()) ? new Date() : d;
+  const datePart = validDate.toISOString().slice(0, 10).replace(/-/g, '');
+  return `PG-${datePart}-${seqPart}`;
+}
+
 /**
  * Calculates GST-inclusive Indian retail POS totals with proportional discount,
- * CGST+SGST (intra-state Assam) or IGST (inter-state), and exact COGS.
+ * CGST+SGST (intra-state) or IGST (inter-state), and exact COGS.
  */
 export function calculateCartTotals(
   items: CartLineInput[],
@@ -234,6 +246,13 @@ export function calculateProfitSummary(params: {
   };
 }
 
+export function calculateAvailableProfit(params: {
+  monthlyNetProfit: number;
+  monthlyPurchases: number;
+}): number {
+  return round2(params.monthlyNetProfit - params.monthlyPurchases);
+}
+
 export function formatINR(value: number | string): string {
   const num = typeof value === 'string' ? parseFloat(value) : value;
   const safe = Number.isFinite(num) ? num : 0;
@@ -248,6 +267,7 @@ export function formatINR(value: number | string): string {
 export function buildWhatsAppInvoiceMessage(params: {
   invoiceNumber: string;
   customerName: string;
+  customerAddress?: string;
   createdAt: string;
   items: Array<{ productName: string; quantity: number; lineTotal: number | string }>;
   subtotal: number | string;
@@ -262,6 +282,9 @@ export function buildWhatsAppInvoiceMessage(params: {
     `Contact: 9365329917`,
     `Invoice: *${params.invoiceNumber}*`,
     `Customer: ${params.customerName}`,
+    params.customerAddress?.trim()
+      ? `Delivery Address: ${params.customerAddress.trim()}`
+      : null,
     `Date: ${new Date(params.createdAt).toLocaleString('en-IN')}`,
     `----------------------------`,
     ...params.items.map(

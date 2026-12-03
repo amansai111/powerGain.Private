@@ -128,7 +128,7 @@ export function AuthGate({
 
           <div className="mt-8 pt-5 border-t border-[var(--pg-border)] space-y-2 text-xs text-[var(--pg-muted)]">
             <div className="flex items-center justify-between gap-2">
-              <span>Owner</span>
+              <span>Developer</span>
               <span className="text-[var(--pg-text)] font-medium">
                 {STORE_INFO.creator}
               </span>

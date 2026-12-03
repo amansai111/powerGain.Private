@@ -1,7 +1,28 @@
-let inMemoryToken: string | null = null;
+const TOKEN_STORAGE_KEY = 'pg_auth_token';
+
+function loadStoredToken(): string | null {
+  try {
+    return typeof window !== 'undefined' ? window.localStorage.getItem(TOKEN_STORAGE_KEY) : null;
+  } catch {
+    return null;
+  }
+}
+
+let inMemoryToken: string | null = loadStoredToken();
 
 export function setAuthToken(token: string | null) {
   inMemoryToken = token;
+  try {
+    if (typeof window !== 'undefined') {
+      if (token) {
+        window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+      } else {
+        window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+      }
+    }
+  } catch {
+    // ignore storage restriction in private iframes
+  }
 }
 
 export function getAuthToken(): string | null {

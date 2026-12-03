@@ -16,8 +16,12 @@ import {
   createProduct,
   createPurchase,
   createSupplier,
+  deleteCustomer,
   deleteExpense,
+  deleteInvoice,
   deleteProduct,
+  deletePurchase,
+  deleteSupplier,
   exportFullBackup,
   generateReportData,
   getCustomerLedger,
@@ -366,25 +370,59 @@ app.get('/api/inventory/alerts', requireAuth, async (_req: AuthRequest, res: Res
 app.post('/api/products', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const b = req.body || {};
-    if (!b.name || !b.brand || !b.category || !b.barcode || !b.expiryDate || !b.batchNumber) {
-      return res.status(400).json({
-        error: 'Product name, brand, category, barcode, expiry date, and batch number are required.',
-      });
+    const hasValidNum = (v: unknown) =>
+      v !== undefined &&
+      v !== null &&
+      String(v).trim() !== '' &&
+      Number.isFinite(Number(v)) &&
+      Number(v) >= 0;
+
+    if (!b.name || !String(b.name).trim()) {
+      return res.status(400).json({ error: 'Product name is required.' });
     }
+    if (!b.category || !String(b.category).trim()) {
+      return res.status(400).json({ error: 'Category is required.' });
+    }
+    if (!hasValidNum(b.purchasePrice)) {
+      return res.status(400).json({ error: 'Purchase price is required.' });
+    }
+    if (!hasValidNum(b.mrp)) {
+      return res.status(400).json({ error: 'MRP is required.' });
+    }
+    if (!hasValidNum(b.quantity)) {
+      return res.status(400).json({ error: 'Available quantity is required.' });
+    }
+
+    const sellingPrice =
+      b.sellingPrice !== undefined && b.sellingPrice !== '' && Number.isFinite(Number(b.sellingPrice))
+        ? Math.max(0, Number(b.sellingPrice))
+        : 0;
+    const purchasePrice = Math.max(0, Number(b.purchasePrice));
+    const mrp = Math.max(0, Number(b.mrp));
+    const quantity = Math.max(0, Math.floor(Number(b.quantity)));
+
     const created = await createProduct({
       name: String(b.name),
-      brand: String(b.brand),
-      category: String(b.category),
+      brand: b.brand ? String(b.brand) : '',
+      category: String(b.category).trim(),
       imageUrl: b.imageUrl ? String(b.imageUrl) : '',
-      purchasePrice: Number(b.purchasePrice),
-      sellingPrice: Number(b.sellingPrice),
-      mrp: Number(b.mrp),
-      quantity: Number(b.quantity ?? 0),
-      lowStockThreshold: Number(b.lowStockThreshold ?? 5),
-      barcode: String(b.barcode),
-      expiryDate: String(b.expiryDate),
-      batchNumber: String(b.batchNumber),
-      gstRate: Number(b.gstRate ?? 18),
+      purchasePrice,
+      sellingPrice,
+      mrp,
+      quantity,
+      lowStockThreshold:
+        b.lowStockThreshold !== undefined &&
+        b.lowStockThreshold !== '' &&
+        Number.isFinite(Number(b.lowStockThreshold))
+          ? Math.max(1, Number(b.lowStockThreshold))
+          : 5,
+      barcode: b.barcode ? String(b.barcode) : '',
+      expiryDate: b.expiryDate ? String(b.expiryDate) : '',
+      batchNumber: b.batchNumber ? String(b.batchNumber) : '',
+      gstRate:
+        b.gstRate !== undefined && b.gstRate !== '' && Number.isFinite(Number(b.gstRate))
+          ? Math.max(0, Number(b.gstRate))
+          : 18,
     });
     res.status(201).json(created);
   } catch (err) {
@@ -402,12 +440,12 @@ app.post('/api/products/import', requireAuth, async (req: AuthRequest, res: Resp
       return res.status(400).json({ error: 'Maximum 500 rows per import batch.' });
     }
     const cleanRows = rows.map((r: Record<string, unknown>) => {
-      if (!r.name || !r.barcode || !r.expiryDate) {
-        throw new BusinessError('Each imported product must include name, barcode, and expiryDate.', 400);
+      if (!r.name || !r.barcode) {
+        throw new BusinessError('Each imported product must include name and barcode.', 400);
       }
       return {
         name: String(r.name),
-        brand: String(r.brand || 'Generic'),
+        brand: String(r.brand || ''),
         category: String(r.category || 'Other Supplements'),
         purchasePrice: Number(r.purchasePrice ?? 0),
         sellingPrice: Number(r.sellingPrice ?? 0),
@@ -415,8 +453,8 @@ app.post('/api/products/import', requireAuth, async (req: AuthRequest, res: Resp
         quantity: Number(r.quantity ?? 0),
         lowStockThreshold: Number(r.lowStockThreshold ?? 5),
         barcode: String(r.barcode),
-        expiryDate: String(r.expiryDate),
-        batchNumber: String(r.batchNumber || 'BATCH-01'),
+        expiryDate: String(r.expiryDate || ''),
+        batchNumber: String(r.batchNumber || ''),
         gstRate: Number(r.gstRate ?? 18),
       };
     });
@@ -549,6 +587,24 @@ app.put('/api/customers/:id', requireAuth, async (req: AuthRequest, res: Respons
   }
 });
 
+app.delete(
+  '/api/customers/:id',
+  requireAuth,
+  requireAdmin,
+  async (req: AuthRequest, res: Response) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Invalid customer ID.' });
+      }
+      const deleted = await deleteCustomer(id);
+      res.json({ deleted });
+    } catch (err) {
+      handleError(res, err, 'Failed to delete customer.');
+    }
+  }
+);
+
 app.get('/api/customers/:id/ledger', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const id = Number(req.params.id);
@@ -615,15 +671,22 @@ app.post('/api/invoices', requireAuth, async (req: AuthRequest, res: Response) =
       customerId: b.customerId ? Number(b.customerId) : null,
       customerName: String(b.customerName || 'Walk-in Customer'),
       customerMobile: b.customerMobile ? String(b.customerMobile) : '',
+      customerAddress: b.customerAddress ? String(b.customerAddress) : '',
       gstType: b.gstType === 'IGST' ? 'IGST' : 'CGST_SGST',
       discountInput: Number(b.discountInput ?? 0),
       discountMode: b.discountMode === 'flat' ? 'flat' : 'percent',
       paymentMethod: String(b.paymentMethod || 'Cash'),
       paidAmount: b.paidAmount !== undefined ? Number(b.paidAmount) : undefined,
-      items: b.items.map((it: { productId: number; quantity: number }) => ({
-        productId: Number(it.productId),
-        quantity: Number(it.quantity),
-      })),
+      items: b.items.map(
+        (it: { productId: number; quantity: number; unitPrice?: number }) => ({
+          productId: Number(it.productId),
+          quantity: Number(it.quantity),
+          unitPrice:
+            it.unitPrice !== undefined && it.unitPrice !== null
+              ? Number(it.unitPrice)
+              : undefined,
+        })
+      ),
       createdByUid: req.authUser?.uid || 'unknown',
     });
     res.status(201).json(created);
@@ -631,6 +694,24 @@ app.post('/api/invoices', requireAuth, async (req: AuthRequest, res: Response) =
     handleError(res, err, 'Failed to complete billing.');
   }
 });
+
+app.delete(
+  '/api/invoices/:id',
+  requireAuth,
+  requireAdmin,
+  async (req: AuthRequest, res: Response) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Invalid invoice ID.' });
+      }
+      const deleted = await deleteInvoice(id);
+      res.json({ deleted });
+    } catch (err) {
+      handleError(res, err, 'Failed to delete invoice.');
+    }
+  }
+);
 
 // ==========================================
 // SUPPLIERS & PURCHASES
@@ -729,6 +810,42 @@ app.post('/api/purchases', requireAuth, async (req: AuthRequest, res: Response) 
     handleError(res, err, 'Failed to record purchase.');
   }
 });
+
+app.delete(
+  '/api/suppliers/:id',
+  requireAuth,
+  requireAdmin,
+  async (req: AuthRequest, res: Response) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Invalid supplier ID.' });
+      }
+      const deleted = await deleteSupplier(id);
+      res.json({ deleted });
+    } catch (err) {
+      handleError(res, err, 'Failed to delete supplier.');
+    }
+  }
+);
+
+app.delete(
+  '/api/purchases/:id',
+  requireAuth,
+  requireAdmin,
+  async (req: AuthRequest, res: Response) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Invalid purchase ID.' });
+      }
+      const deleted = await deletePurchase(id);
+      res.json({ deleted });
+    } catch (err) {
+      handleError(res, err, 'Failed to delete purchase.');
+    }
+  }
+);
 
 // ==========================================
 // EXPENSES
@@ -838,7 +955,7 @@ async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false },
       appType: 'spa',
     });
     app.use(vite.middlewares);
