@@ -1346,7 +1346,7 @@ export async function deleteExpense(id: number) {
 // DASHBOARD & ANALYTICS
 // ==========================================
 
-export async function getDashboardData() {
+export async function getDashboardData(month?: string) {
   try {
     const allProducts = await db.select().from(products);
     const allInvoices = await db
@@ -1359,7 +1359,10 @@ export async function getDashboardData() {
 
     const now = new Date();
     const todayStr = now.toISOString().slice(0, 10);
-    const monthPrefix = todayStr.slice(0, 7); // YYYY-MM
+    // Period for the Sales / Purchase / Profit / Expense cards:
+    //  - no month given  -> ALL TIME (running totals, nothing resets)
+    //  - month = YYYY-MM -> only that month
+    const period = month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : '';
 
     let todaySales = 0;
     let monthlySales = 0;
@@ -1393,7 +1396,7 @@ export async function getDashboardData() {
       if (invDate === todayStr) {
         todaySales += amt;
       }
-      if (invDate.startsWith(monthPrefix)) {
+      if (!period || invDate.startsWith(period)) {
         monthlySales += amt;
         monthlyTax += tax;
         monthlyCost += cost;
@@ -1411,7 +1414,7 @@ export async function getDashboardData() {
     for (const exp of allExpenses) {
       const amt = toNum(exp.amount);
       allTimeExpenses += amt;
-      if (exp.expenseDate.startsWith(monthPrefix)) {
+      if (!period || exp.expenseDate.startsWith(period)) {
         monthlyExpenses += amt;
       }
       const bucket = dailyMap.get(exp.expenseDate);
@@ -1421,9 +1424,11 @@ export async function getDashboardData() {
     }
 
     let monthlyPurchases = 0;
+    let allTimePurchases = 0;
     for (const pur of allPurchases) {
       const purDate = pur.purchaseDate || pur.createdAt.toISOString().slice(0, 10);
-      if (purDate.startsWith(monthPrefix)) {
+      allTimePurchases += toNum(pur.totalAmount);
+      if (!period || purDate.startsWith(period)) {
         monthlyPurchases += toNum(pur.totalAmount);
       }
     }
@@ -1474,9 +1479,11 @@ export async function getDashboardData() {
       categoryTotals.set(p.category, existingCat);
     }
 
+    // Available profit carries forward across months: all-time net profit
+    // minus all-time purchases (it does NOT reset when a new month starts).
     const availableProfit = calculateAvailableProfit({
-      monthlyNetProfit: monthlyProfitSummary.netProfit,
-      monthlyPurchases,
+      monthlyNetProfit: overallProfitSummary.netProfit,
+      monthlyPurchases: allTimePurchases,
     });
 
     return {

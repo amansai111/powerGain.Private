@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -35,6 +35,27 @@ export function DashboardView({
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [deletingInvoiceId, setDeletingInvoiceId] = useState<number | null>(null);
+  // '' = All time (running totals). 'YYYY-MM' = a single month.
+  const [month, setMonth] = useState('');
+  const [monthKpis, setMonthKpis] = useState<DashboardData['kpis'] | null>(null);
+
+  useEffect(() => {
+    if (!month) {
+      setMonthKpis(null);
+      return;
+    }
+    let cancelled = false;
+    apiFetch<DashboardData>(`/api/dashboard?month=${month}`)
+      .then((d) => {
+        if (!cancelled) setMonthKpis(d.kpis);
+      })
+      .catch(() => {
+        if (!cancelled) setMonthKpis(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [month, data]);
 
   async function handleDeleteInvoice(invId: number) {
     setDeletingInvoiceId(invId);
@@ -73,7 +94,16 @@ export function DashboardView({
     );
   }
 
-  const { kpis, chartSeries, categoryBreakdown, recentTransactions, lowStockProducts, expiryAlertProducts } = data;
+  const { chartSeries, categoryBreakdown, recentTransactions, lowStockProducts, expiryAlertProducts } = data;
+  const baseKpis = data.kpis;
+  // While a month is loading, keep showing all-time numbers for the other fields.
+  const kpis = month && monthKpis ? { ...baseKpis, ...monthKpis } : baseKpis;
+  const periodLabel = month
+    ? new Date(`${month}-01T00:00:00`).toLocaleDateString('en-IN', {
+        month: 'long',
+        year: 'numeric',
+      })
+    : 'All time';
 
   const seriesValues = chartSeries.map((pt) => pt[chartMetric]);
   const maxVal = Math.max(1000, ...seriesValues);
@@ -132,6 +162,30 @@ export function DashboardView({
         </button>
       </div>
 
+      {/* Period selector: All time (continues, never resets) or a single month */}
+      <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)]">
+        <span className="text-xs font-semibold text-[var(--pg-text)]">Showing: {periodLabel}</span>
+        <input
+          type="month"
+          value={month}
+          onChange={(e) => setMonth(e.target.value)}
+          className="px-2 py-1.5 rounded-lg bg-[var(--pg-bg)] border border-[var(--pg-border)] text-xs text-[var(--pg-text)]"
+          aria-label="Select month"
+        />
+        {month && (
+          <button
+            type="button"
+            onClick={() => setMonth('')}
+            className="px-3 py-1.5 rounded-lg border border-[var(--pg-border)] text-xs font-semibold text-[var(--pg-text)] hover:bg-[var(--pg-bg)]"
+          >
+            Show All time
+          </button>
+        )}
+        <span className="text-[11px] text-[var(--pg-muted)]">
+          Pick any month to see only that month&apos;s accounts.
+        </span>
+      </div>
+
       {/* Primary KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="p-4 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)]">
@@ -145,27 +199,27 @@ export function DashboardView({
         </div>
 
         <div className="p-4 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)]">
-          <div className="text-xs text-[var(--pg-muted)]">Monthly Sales</div>
+          <div className="text-xs text-[var(--pg-muted)]">Sales ({periodLabel})</div>
           <div className="mt-2 font-mono text-xl font-semibold text-[var(--pg-text)] tabular-nums">
             {formatINR(kpis.monthlySales)}
           </div>
           <div className="mt-1.5 text-[11px] text-[var(--pg-muted)]">
-            Current month gross
+            Gross sales incl. GST
           </div>
         </div>
 
         <div className="p-4 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)]">
-          <div className="text-xs text-[var(--pg-muted)]">Monthly Purchase</div>
+          <div className="text-xs text-[var(--pg-muted)]">Purchase ({periodLabel})</div>
           <div className="mt-2 font-mono text-xl font-semibold text-[var(--pg-text)] tabular-nums">
             {formatINR(kpis.monthlyPurchases)}
           </div>
           <div className="mt-1.5 text-[11px] text-[var(--pg-muted)]">
-            Stock bought this month
+            Stock bought
           </div>
         </div>
 
         <div className="p-4 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)]">
-          <div className="text-xs text-[var(--pg-muted)]">Monthly Net Profit</div>
+          <div className="text-xs text-[var(--pg-muted)]">Net Profit ({periodLabel})</div>
           <div
             className={`mt-2 font-mono text-xl font-semibold tabular-nums ${
               kpis.totalProfit >= 0 ? 'text-[var(--pg-positive)]' : 'text-[var(--pg-danger)]'
@@ -179,7 +233,7 @@ export function DashboardView({
         </div>
 
         <div className="p-4 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)]">
-          <div className="text-xs text-[var(--pg-muted)]">Monthly Expenses</div>
+          <div className="text-xs text-[var(--pg-muted)]">Expenses ({periodLabel})</div>
           <div className="mt-2 font-mono text-xl font-semibold text-[var(--pg-text)] tabular-nums">
             {formatINR(kpis.totalExpenses)}
           </div>
@@ -189,7 +243,7 @@ export function DashboardView({
         </div>
 
         <div className="p-4 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)]">
-          <div className="text-xs text-[var(--pg-muted)]">Available Profit</div>
+          <div className="text-xs text-[var(--pg-muted)]">Available Profit (overall)</div>
           <div
             className={`mt-2 font-mono text-xl font-semibold tabular-nums ${
               kpis.availableProfit >= 0 ? 'text-[var(--pg-positive)]' : 'text-[var(--pg-danger)]'
@@ -198,7 +252,7 @@ export function DashboardView({
             {formatINR(kpis.availableProfit)}
           </div>
           <div className="mt-1.5 text-[11px] text-[var(--pg-muted)]">
-            Monthly net profit − purchase
+            Total net profit − total purchase (carries forward)
           </div>
         </div>
 

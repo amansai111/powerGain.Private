@@ -332,9 +332,10 @@ app.patch('/api/users/:id', requireAuth, requireAdmin, async (req: AuthRequest, 
 // DASHBOARD
 // ==========================================
 
-app.get('/api/dashboard', requireAuth, async (_req: AuthRequest, res: Response) => {
+app.get('/api/dashboard', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
-    const data = await getDashboardData();
+    const month = typeof req.query.month === 'string' ? req.query.month : undefined;
+    const data = await getDashboardData(month);
     res.json(data);
   } catch (err) {
     handleError(res, err, 'Failed to load dashboard.');
