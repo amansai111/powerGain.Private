@@ -1,0 +1,538 @@
+[
+  {
+    "Column1": "INVESTMENT",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "",
+    "": ""
+  },
+  {
+    "Column1": "SL No",
+    "Column2": "Date",
+    "Column3": "Expenses Head",
+    "Column4": "Paid By",
+    "Column5": "Amount",
+    "": ""
+  },
+  {
+    "Column1": "1",
+    "Column2": "02.09.2026",
+    "Column3": "Purchase for Visiting Card",
+    "Column4": "Dharmendra",
+    "Column5": "150.00",
+    "": ""
+  },
+  {
+    "Column1": "2",
+    "Column2": "04.09.2026",
+    "Column3": "Security Money",
+    "Column4": "D,A,B,A",
+    "Column5": "25,000.00",
+    "": ""
+  },
+  {
+    "Column1": "3",
+    "Column2": "06.09.2026",
+    "Column3": "T shirt Order Advance",
+    "Column4": "Aman",
+    "Column5": "500.00",
+    "": ""
+  },
+  {
+    "Column1": "4",
+    "Column2": "06.09.2026",
+    "Column3": "Lock (Tala) 4 Pcs",
+    "Column4": "Aman",
+    "Column5": "520.00",
+    "": ""
+  },
+  {
+    "Column1": "5",
+    "Column2": "06.09.2026",
+    "Column3": "Table",
+    "Column4": "Aman",
+    "Column5": "2,350.00",
+    "": ""
+  },
+  {
+    "Column1": "6",
+    "Column2": "06.09.2026",
+    "Column3": "Plastic Gutka(1 Pkt)",
+    "Column4": "Dharmendra",
+    "Column5": "30.00",
+    "": ""
+  },
+  {
+    "Column1": "7",
+    "Column2": "06.09.2026",
+    "Column3": "Socket 3 Pin ( 1 Pcs)",
+    "Column4": "Dharmendra",
+    "Column5": "30.00",
+    "": ""
+  },
+  {
+    "Column1": "8",
+    "Column2": "07.09.2026",
+    "Column3": "Glass Rack all set",
+    "Column4": "Dharmendra",
+    "Column5": "12,500.00",
+    "": ""
+  },
+  {
+    "Column1": "9",
+    "Column2": "08.09.2026",
+    "Column3": "T Shirt full Payment",
+    "Column4": "Aman",
+    "Column5": "1,550.00",
+    "": ""
+  },
+  {
+    "Column1": "10",
+    "Column2": "09.09.2026",
+    "Column3": "Purchase for Floor Mate 5 mtr",
+    "Column4": "Aman",
+    "Column5": "1,300.00",
+    "": ""
+  },
+  {
+    "Column1": "11",
+    "Column2": "09.09.2026",
+    "Column3": "Purchase for Colour and Putty",
+    "Column4": "Aman",
+    "Column5": "525.00",
+    "": ""
+  },
+  {
+    "Column1": "12",
+    "Column2": "09.09.2026",
+    "Column3": "Purchase for Paint Brush",
+    "Column4": "Aman",
+    "Column5": "100.00",
+    "": ""
+  },
+  {
+    "Column1": "13",
+    "Column2": "10.09.2026",
+    "Column3": "Purchase for Electricity Item",
+    "Column4": "Dharmendra",
+    "Column5": "2,350.00",
+    "": ""
+  },
+  {
+    "Column1": "14",
+    "Column2": "10.09.2026",
+    "Column3": "Advance Banner and Poster",
+    "Column4": "Aman",
+    "Column5": "1,000.00",
+    "": ""
+  },
+  {
+    "Column1": "15",
+    "Column2": "10.09.2026",
+    "Column3": "Purchase for Series paper",
+    "Column4": "Aman",
+    "Column5": "10.00",
+    "": ""
+  },
+  {
+    "Column1": "16",
+    "Column2": "11.09.2026",
+    "Column3": "Purchase for Brush",
+    "Column4": "Aman",
+    "Column5": "60.00",
+    "": ""
+  },
+  {
+    "Column1": "17",
+    "Column2": "11.09.2026",
+    "Column3": "Purchase for Paint",
+    "Column4": "Aman",
+    "Column5": "250.00",
+    "": ""
+  },
+  {
+    "Column1": "18",
+    "Column2": "12.09.2026",
+    "Column3": "Purchase for CC TV Camera",
+    "Column4": "Bicky",
+    "Column5": "2,938.00",
+    "": ""
+  },
+  {
+    "Column1": "19",
+    "Column2": "12.09.2026",
+    "Column3": "Purchase for Glass Waqume",
+    "Column4": "Bicky",
+    "Column5": "110.00",
+    "": ""
+  },
+  {
+    "Column1": "20",
+    "Column2": "12.09.2026",
+    "Column3": "Auto Fair For Glass Purchase",
+    "Column4": "Aman",
+    "Column5": "50.00",
+    "": ""
+  },
+  {
+    "Column1": "21",
+    "Column2": "13.09.2026",
+    "Column3": "Purchase for Plastic Clip 25 Pcs",
+    "Column4": "Aman",
+    "Column5": "20.00",
+    "": ""
+  },
+  {
+    "Column1": "22",
+    "Column2": "14.09.2026",
+    "Column3": "Full Payment for Poster and Banner",
+    "Column4": "Aman",
+    "Column5": "1,400.00",
+    "": ""
+  },
+  {
+    "Column1": "23",
+    "Column2": "15.09.2026",
+    "Column3": "Auto Fair For Ply",
+    "Column4": "Aman",
+    "Column5": "50.00",
+    "": ""
+  },
+  {
+    "Column1": "24",
+    "Column2": "15.09.2026",
+    "Column3": "Purchase for Ply",
+    "Column4": "Bicky",
+    "Column5": "1,100.00",
+    "": ""
+  },
+  {
+    "Column1": "25",
+    "Column2": "16.09.2026",
+    "Column3": "Chainese Nail 2\"",
+    "Column4": "Dharmendra",
+    "Column5": "50.00",
+    "": "Received to Bicky Dogla"
+  },
+  {
+    "Column1": "26",
+    "Column2": "16.09.2026",
+    "Column3": "Mesurement Tape and Indian Nail",
+    "Column4": "Dharmendra",
+    "Column5": "55.00",
+    "": ""
+  },
+  {
+    "Column1": "27",
+    "Column2": "19.09.2026",
+    "Column3": "Purchase for Tube Light and LED Bulb",
+    "Column4": "Aman",
+    "Column5": "360.00",
+    "": ""
+  },
+  {
+    "Column1": "28",
+    "Column2": "20.09.2026",
+    "Column3": "Purchase for Old Tina",
+    "Column4": "Dharmendra",
+    "Column5": "150.00",
+    "": ""
+  },
+  {
+    "Column1": "29",
+    "Column2": "20.09.2026",
+    "Column3": "Purchase For Wire",
+    "Column4": "Aman",
+    "Column5": "30.00",
+    "": ""
+  },
+  {
+    "Column1": "30",
+    "Column2": "20.09.2026",
+    "Column3": "Purchase for Tube Light, Holder and Tape",
+    "Column4": "Dharmendra",
+    "Column5": "160.00",
+    "": ""
+  },
+  {
+    "Column1": "31",
+    "Column2": "21.09.2026",
+    "Column3": "Banner",
+    "Column4": "Aman",
+    "Column5": "500.00",
+    "": ""
+  },
+  {
+    "Column1": "32",
+    "Column2": "21.09.2026",
+    "Column3": "Purchase for Wallpaper",
+    "Column4": "Aman",
+    "Column5": "251.00",
+    "": ""
+  },
+  {
+    "Column1": "33",
+    "Column2": "22.09.2026",
+    "Column3": "Auto fair(Material from Narengi)",
+    "Column4": "Aman",
+    "Column5": "50.00",
+    "": ""
+  },
+  {
+    "Column1": "34",
+    "Column2": "23.09.2026",
+    "Column3": "New Sim Open",
+    "Column4": "Aman",
+    "Column5": "400.00",
+    "": ""
+  },
+  {
+    "Column1": "35",
+    "Column2": "24.09.2026",
+    "Column3": "Purchase for 2nd Hand Chair",
+    "Column4": "Aman",
+    "Column5": "300.00",
+    "": ""
+  },
+  {
+    "Column1": "36",
+    "Column2": "24.09.2026",
+    "Column3": "Purchase For Stool 2 Pcs",
+    "Column4": "Aman",
+    "Column5": "460.00",
+    "": ""
+  },
+  {
+    "Column1": "37",
+    "Column2": "25.09.2026",
+    "Column3": "Chair Repairing",
+    "Column4": "Aman",
+    "Column5": "1,200.00",
+    "": ""
+  },
+  {
+    "Column1": "38",
+    "Column2": "26.09.2026",
+    "Column3": "Purchase For",
+    "Column4": "Dharmendra",
+    "Column5": "192.00",
+    "": ""
+  },
+  {
+    "Column1": "39",
+    "Column2": "27.09.2026",
+    "Column3": "Purchase For Ballon and Tape",
+    "Column4": "Aman",
+    "Column5": "286.00",
+    "": ""
+  },
+  {
+    "Column1": "40",
+    "Column2": "27.09.2026",
+    "Column3": "Chair 10 Pcs ( Bhara Me)",
+    "Column4": "Dharmendra",
+    "Column5": "60.00",
+    "": ""
+  },
+  {
+    "Column1": "41",
+    "Column2": "27.09.2026",
+    "Column3": "Purchase For Plastic 2kg and 5 Kg",
+    "Column4": "Dharmendra",
+    "Column5": "260.00",
+    "": ""
+  },
+  {
+    "Column1": "42",
+    "Column2": "27.09.2026",
+    "Column3": "Purchase for Sweats Packet 45 Box",
+    "Column4": "Dharmendra",
+    "Column5": "1,200.00",
+    "": ""
+  },
+  {
+    "Column1": "43",
+    "Column2": "27.09.2026",
+    "Column3": "Purchase For Water and Bhujia",
+    "Column4": "Dharmendra",
+    "Column5": "430.00",
+    "": ""
+  },
+  {
+    "Column1": "44",
+    "Column2": "27.09.2026",
+    "Column3": "Purchase for Sweats Packet 20 Box",
+    "Column4": "Dharmendra",
+    "Column5": "560.00",
+    "": ""
+  },
+  {
+    "Column1": "45",
+    "Column2": "27.09.2026",
+    "Column3": "Purchase For Stand Fan",
+    "Column4": "Dharmendra",
+    "Column5": "1,520.00",
+    "": ""
+  },
+  {
+    "Column1": "46",
+    "Column2": "27.09.2026",
+    "Column3": "Purchase for Sweats Packet 8 Box",
+    "Column4": "Dharmendra",
+    "Column5": "216.00",
+    "": ""
+  },
+  {
+    "Column1": "47",
+    "Column2": "28.09.2026",
+    "Column3": "Purchase for Cold drink and Agarbatti",
+    "Column4": "Aman",
+    "Column5": "50.00",
+    "": ""
+  },
+  {
+    "Column1": "48",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "",
+    "": ""
+  },
+  {
+    "Column1": "49",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "",
+    "": ""
+  },
+  {
+    "Column1": "TOTAL",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "62,633.00",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "Dharmendra",
+    "Column3": "35000",
+    "Column4": "19,913.00",
+    "Column5": "15087",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "Bicky",
+    "Column3": "35000",
+    "Column4": "4,148.00",
+    "Column5": "30852",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "Aman",
+    "Column3": "35000",
+    "Column4": "13,572.00",
+    "Column5": "21428",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "Abhinash",
+    "Column3": "35000",
+    "Column4": "0",
+    "Column5": "35000",
+    "": ""
+  },
+  {
+    "Column1": "",
+    "Column2": "",
+    "Column3": "",
+    "Column4": "",
+    "Column5": "102367",
+    "": ""
+  }
+]

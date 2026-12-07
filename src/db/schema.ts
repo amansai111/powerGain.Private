@@ -35,7 +35,7 @@ export const products = pgTable('products', {
   barcode: text('barcode').notNull().default(''),
   expiryDate: text('expiry_date').notNull(), // YYYY-MM-DD
   batchNumber: text('batch_number').notNull(),
-  gstRate: numeric('gst_rate', { precision: 5, scale: 2 }).notNull().default('18.00'),
+  gstRate: numeric('gst_rate', { precision: 5, scale: 2 }).notNull().default('0.00'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
@@ -176,6 +176,18 @@ export const expenses = pgTable('expenses', {
 export const storeCounters = pgTable('store_counters', {
   key: text('key').primaryKey(),
   value: integer('value').notNull().default(0),
+});
+
+export const capitalEntries = pgTable('capital_entries', {
+  id: serial('id').primaryKey(),
+  title: text('title').notNull(),
+  partnerName: text('partner_name').notNull().default('Store Capital'),
+  entryType: text('entry_type').notNull().default('cash_in'), // 'cash_in' | 'withdrawal' | 'setup_investment'
+  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
+  entryDate: text('entry_date').notNull(), // YYYY-MM-DD
+  notes: text('notes').notNull().default(''),
+  createdByUid: text('created_by_uid').notNull().default(''),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
 // Relations

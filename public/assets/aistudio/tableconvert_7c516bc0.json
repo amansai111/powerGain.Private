@@ -1,0 +1,7471 @@
+[
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "Date",
+    "": "Remarks",
+    "Sales": "Date",
+    "Stock": "SL No",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "27.09.2026",
+    "Stock": "1",
+    "Profit": "400"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "27.09.2026",
+    "Stock": "2",
+    "Profit": "85"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "27.09.2026",
+    "Stock": "3",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "28.09.2026",
+    "Stock": "4",
+    "Profit": "458.5"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "28.09.2026",
+    "Stock": "5",
+    "Profit": "150"
+  },
+  {
+    "Purchase": "",
+    "": "Please Update Stock",
+    "Sales": "28.09.2026",
+    "Stock": "6",
+    "Profit": "50"
+  },
+  {
+    "Purchase": "",
+    "": "Please Update Stock",
+    "Sales": "29.09.2026",
+    "Stock": "7",
+    "Profit": "86"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "29.09.2026",
+    "Stock": "8",
+    "Profit": "70"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "29.09.2026",
+    "Stock": "9",
+    "Profit": "12"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "29.09.2026",
+    "Stock": "10",
+    "Profit": "80"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "30.09.2026",
+    "Stock": "11",
+    "Profit": "200"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "30.09.2026",
+    "Stock": "12",
+    "Profit": "736"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "30.09.2026",
+    "Stock": "13",
+    "Profit": "228"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "30.09.2026",
+    "Stock": "",
+    "Profit": "408"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "30.09.2026",
+    "Stock": "14",
+    "Profit": "85"
+  },
+  {
+    "Purchase": "",
+    "": "Please Update Stock",
+    "Sales": "01.10.2026",
+    "Stock": "15",
+    "Profit": "70"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "01.10.2026",
+    "Stock": "16",
+    "Profit": "94"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "02.10.2026",
+    "Stock": "17",
+    "Profit": "60"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "02.10.2026",
+    "Stock": "18",
+    "Profit": "185"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "02.10.2026",
+    "Stock": "19",
+    "Profit": "250"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "02.10.2026",
+    "Stock": "20",
+    "Profit": "800"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "03.10.2026",
+    "Stock": "21",
+    "Profit": "240"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "03.10.2026",
+    "Stock": "22",
+    "Profit": "157"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "03.10.2026",
+    "Stock": "23",
+    "Profit": "150"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "04.10.2026",
+    "Stock": "24",
+    "Profit": "209"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "04.10.2026",
+    "Stock": "25",
+    "Profit": "-350"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "04.10.2026",
+    "Stock": "26",
+    "Profit": "130"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "05.10.2026",
+    "Stock": "27",
+    "Profit": "80"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "05.10.2026",
+    "Stock": "28",
+    "Profit": "28"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "05.10.2026",
+    "Stock": "29",
+    "Profit": "228"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "05.10.2026",
+    "Stock": "30",
+    "Profit": "74"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "05.10.2026",
+    "Stock": "31",
+    "Profit": "85"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "05.10.2026",
+    "Stock": "32",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "06.10.2026",
+    "Stock": "33",
+    "Profit": "80"
+  },
+  {
+    "Purchase": "",
+    "": "Please Update Stock",
+    "Sales": "06.10.2026",
+    "Stock": "34",
+    "Profit": "90"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "06.10.2026",
+    "Stock": "35",
+    "Profit": "35"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "06.10.2026",
+    "Stock": "36",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "06.10.2026",
+    "Stock": "37",
+    "Profit": "250"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "07.10.2026",
+    "Stock": "38",
+    "Profit": "400"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "07.10.2026",
+    "Stock": "39",
+    "Profit": "200"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "07.10.2026",
+    "Stock": "40",
+    "Profit": "0"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "07.10.2026",
+    "Stock": "41",
+    "Profit": "135"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "07.10.2026",
+    "Stock": "42",
+    "Profit": "-1050"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "08.10.2026",
+    "Stock": "43",
+    "Profit": "90"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "08.10.2026",
+    "Stock": "44",
+    "Profit": "93"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "08.10.2026",
+    "Stock": "45",
+    "Profit": "140"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "08.10.2026",
+    "Stock": "46",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "10.10.2026",
+    "Stock": "47",
+    "Profit": "140"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "12.10.2026",
+    "Stock": "48",
+    "Profit": "532"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "13.10.2026",
+    "Stock": "49",
+    "Profit": "0"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "13.10.2026",
+    "Stock": "50",
+    "Profit": "13"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "14.10.2026",
+    "Stock": "51",
+    "Profit": "208"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "15.10.2026",
+    "Stock": "52",
+    "Profit": "408"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "15.10.2026",
+    "Stock": "53",
+    "Profit": "0"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "16.10.2026",
+    "Stock": "54",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "16.10.2026",
+    "Stock": "55",
+    "Profit": "85"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "16.10.2026",
+    "Stock": "56",
+    "Profit": "14"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "16.10.2026",
+    "Stock": "57",
+    "Profit": "86"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "16.10.2026",
+    "Stock": "58",
+    "Profit": "200"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "16.10.2026",
+    "Stock": "59",
+    "Profit": "67"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "16.10.2026",
+    "Stock": "60",
+    "Profit": "50"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "17.10.2026",
+    "Stock": "61",
+    "Profit": "128"
+  },
+  {
+    "Purchase": "",
+    "": "Please Update Stock",
+    "Sales": "18.10.2026",
+    "Stock": "62",
+    "Profit": "60"
+  },
+  {
+    "Purchase": "",
+    "": "Please Update Stock",
+    "Sales": "19.10.2026",
+    "Stock": "63",
+    "Profit": "736"
+  },
+  {
+    "Purchase": "",
+    "": "Please Update Stock",
+    "Sales": "20.10.2026",
+    "Stock": "64",
+    "Profit": "300"
+  },
+  {
+    "Purchase": "02.10.2026",
+    "": "",
+    "Sales": "20.10.2026",
+    "Stock": "65",
+    "Profit": "185"
+  },
+  {
+    "Purchase": "02.10.2026",
+    "": "Please Update Stock",
+    "Sales": "22.10.2026",
+    "Stock": "66",
+    "Profit": "240"
+  },
+  {
+    "Purchase": "02.10.2026",
+    "": "Please Update Stock",
+    "Sales": "23.10.2026",
+    "Stock": "67",
+    "Profit": "147"
+  },
+  {
+    "Purchase": "",
+    "": "Please Update Stock",
+    "Sales": "23.10.2026",
+    "Stock": "68",
+    "Profit": "106"
+  },
+  {
+    "Purchase": "02.10.2026",
+    "": "",
+    "Sales": "24.10.2026",
+    "Stock": "69",
+    "Profit": "206"
+  },
+  {
+    "Purchase": "02.10.2026",
+    "": "",
+    "Sales": "25.10.2026",
+    "Stock": "70",
+    "Profit": "176"
+  },
+  {
+    "Purchase": "02.10.2026",
+    "": "",
+    "Sales": "25.10.2026",
+    "Stock": "71",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "02.10.2026",
+    "": "Please Update Stock",
+    "Sales": "26.10.2026",
+    "Stock": "72",
+    "Profit": "86"
+  },
+  {
+    "Purchase": "02.10.2026",
+    "": "",
+    "Sales": "26.10.2026",
+    "Stock": "73",
+    "Profit": "106"
+  },
+  {
+    "Purchase": "05.10.2026",
+    "": "",
+    "Sales": "26.10.2026",
+    "Stock": "74",
+    "Profit": "200"
+  },
+  {
+    "Purchase": "06.10.2026",
+    "": "Please Update Stock",
+    "Sales": "27.10.2026",
+    "Stock": "75",
+    "Profit": "29"
+  },
+  {
+    "Purchase": "06.10.2026",
+    "": "",
+    "Sales": "27.10.2026",
+    "Stock": "76",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "06.10.2026",
+    "": "Please Update Stock",
+    "Sales": "27.10.2026",
+    "Stock": "77",
+    "Profit": "70"
+  },
+  {
+    "Purchase": "06.10.2026",
+    "": "Please Update Stock",
+    "Sales": "27.10.2026",
+    "Stock": "78",
+    "Profit": "35"
+  },
+  {
+    "Purchase": "06.10.2026",
+    "": "",
+    "Sales": "28.10.2026",
+    "Stock": "79",
+    "Profit": "78"
+  },
+  {
+    "Purchase": "06.10.2026",
+    "": "Please Update Stock",
+    "Sales": "28.10.2026",
+    "Stock": "80",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "06.10.2026",
+    "": "Please Update Stock",
+    "Sales": "28.10.2026",
+    "Stock": "81",
+    "Profit": "104"
+  },
+  {
+    "Purchase": "06.10.2026",
+    "": "",
+    "Sales": "28.10.2026",
+    "Stock": "82",
+    "Profit": "180"
+  },
+  {
+    "Purchase": "06.10.2026",
+    "": "Please Update Stock",
+    "Sales": "28.10.2026",
+    "Stock": "83",
+    "Profit": "92"
+  },
+  {
+    "Purchase": "06.10.2026",
+    "": "Please Update Stock",
+    "Sales": "28.10.2026",
+    "Stock": "84",
+    "Profit": "54"
+  },
+  {
+    "Purchase": "13.10.2026",
+    "": "",
+    "Sales": "28.10.2026",
+    "Stock": "85",
+    "Profit": "500"
+  },
+  {
+    "Purchase": "13.10.2026",
+    "": "Please Update Stock",
+    "Sales": "28.10.2026",
+    "Stock": "86",
+    "Profit": "0"
+  },
+  {
+    "Purchase": "15.10.2026",
+    "": "Please Update Stock",
+    "Sales": "28.10.2026",
+    "Stock": "87",
+    "Profit": "0"
+  },
+  {
+    "Purchase": "16.10.2026",
+    "": "",
+    "Sales": "29.10.2026",
+    "Stock": "88",
+    "Profit": "250"
+  },
+  {
+    "Purchase": "16.10.2026",
+    "": "",
+    "Sales": "30.10.2026",
+    "Stock": "89",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "16.10.2026",
+    "": "",
+    "Sales": "30.10.2026",
+    "Stock": "90",
+    "Profit": "128"
+  },
+  {
+    "Purchase": "16.10.2026",
+    "": "",
+    "Sales": "30.10.2026",
+    "Stock": "91",
+    "Profit": "54"
+  },
+  {
+    "Purchase": "18.10.2026",
+    "": "",
+    "Sales": "30.10.2026",
+    "Stock": "92",
+    "Profit": "160"
+  },
+  {
+    "Purchase": "19.10.2026",
+    "": "",
+    "Sales": "31.10.2026",
+    "Stock": "93",
+    "Profit": "480"
+  },
+  {
+    "Purchase": "19.10.2026",
+    "": "",
+    "Sales": "31.10.2026",
+    "Stock": "94",
+    "Profit": "128"
+  },
+  {
+    "Purchase": "19.10.2026",
+    "": "",
+    "Sales": "31.10.2026",
+    "Stock": "95",
+    "Profit": "436"
+  },
+  {
+    "Purchase": "23.10.2026",
+    "": "",
+    "Sales": "31.10.2026",
+    "Stock": "96",
+    "Profit": "106"
+  },
+  {
+    "Purchase": "23.10.2026",
+    "": "",
+    "Sales": "01.11.2026",
+    "Stock": "97",
+    "Profit": "150"
+  },
+  {
+    "Purchase": "23.10.2026",
+    "": "",
+    "Sales": "01.11.2026",
+    "Stock": "98",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "23.10.2026",
+    "": "",
+    "Sales": "02.11.2026",
+    "Stock": "99",
+    "Profit": "130"
+  },
+  {
+    "Purchase": "23.10.2026",
+    "": "",
+    "Sales": "02.11.2026",
+    "Stock": "100",
+    "Profit": "80"
+  },
+  {
+    "Purchase": "23.10.2026",
+    "": "",
+    "Sales": "02.11.2026",
+    "Stock": "101",
+    "Profit": "200"
+  },
+  {
+    "Purchase": "27.10.2026",
+    "": "",
+    "Sales": "02.11.2026",
+    "Stock": "102",
+    "Profit": "206"
+  },
+  {
+    "Purchase": "27.10.2026",
+    "": "",
+    "Sales": "02.11.2026",
+    "Stock": "103",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "27.10.2026",
+    "": "",
+    "Sales": "02.11.2026",
+    "Stock": "104",
+    "Profit": "0"
+  },
+  {
+    "Purchase": "27.10.2026",
+    "": "",
+    "Sales": "02.11.2026",
+    "Stock": "105",
+    "Profit": "106"
+  },
+  {
+    "Purchase": "27.10.2026",
+    "": "",
+    "Sales": "02.11.2026",
+    "Stock": "106",
+    "Profit": "350"
+  },
+  {
+    "Purchase": "27.10.2026",
+    "": "",
+    "Sales": "03.11.2026",
+    "Stock": "107",
+    "Profit": "30"
+  },
+  {
+    "Purchase": "27.10.2026",
+    "": "",
+    "Sales": "03.11.2026",
+    "Stock": "108",
+    "Profit": "50"
+  },
+  {
+    "Purchase": "28.10.2026",
+    "": "",
+    "Sales": "03.11.2026",
+    "Stock": "109",
+    "Profit": "56"
+  },
+  {
+    "Purchase": "28.10.2026",
+    "": "",
+    "Sales": "03.11.2026",
+    "Stock": "110",
+    "Profit": "185"
+  },
+  {
+    "Purchase": "28.10.2026",
+    "": "",
+    "Sales": "03.11.2026",
+    "Stock": "111",
+    "Profit": "60"
+  },
+  {
+    "Purchase": "28.10.2026",
+    "": "",
+    "Sales": "04.11.2026",
+    "Stock": "112",
+    "Profit": "30"
+  },
+  {
+    "Purchase": "30.10.2026",
+    "": "",
+    "Sales": "04.11.2026",
+    "Stock": "113",
+    "Profit": "30"
+  },
+  {
+    "Purchase": "01.11.2026",
+    "": "",
+    "Sales": "04.11.2026",
+    "Stock": "114",
+    "Profit": "10"
+  },
+  {
+    "Purchase": "01.11.2026",
+    "": "",
+    "Sales": "05.11.2026",
+    "Stock": "115",
+    "Profit": "50"
+  },
+  {
+    "Purchase": "01.11.2026",
+    "": "",
+    "Sales": "05.11.2026",
+    "Stock": "116",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "01.11.2026",
+    "": "",
+    "Sales": "06.11.2026",
+    "Stock": "117",
+    "Profit": "660"
+  },
+  {
+    "Purchase": "01.11.2026",
+    "": "",
+    "Sales": "06.11.2026",
+    "Stock": "118",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "01.11.2026",
+    "": "",
+    "Sales": "06.11.2026",
+    "Stock": "119",
+    "Profit": "80"
+  },
+  {
+    "Purchase": "01.11.2026",
+    "": "",
+    "Sales": "06.11.2026",
+    "Stock": "120",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "01.11.2026",
+    "": "",
+    "Sales": "06.11.2026",
+    "Stock": "121",
+    "Profit": "56"
+  },
+  {
+    "Purchase": "01.11.2026",
+    "": "",
+    "Sales": "07.11.2026",
+    "Stock": "122",
+    "Profit": "200"
+  },
+  {
+    "Purchase": "02.11.2026",
+    "": "",
+    "Sales": "07.11.2026",
+    "Stock": "123",
+    "Profit": "35"
+  },
+  {
+    "Purchase": "02.11.2026",
+    "": "",
+    "Sales": "09.11.2026",
+    "Stock": "124",
+    "Profit": "70"
+  },
+  {
+    "Purchase": "04.11.2026",
+    "": "",
+    "Sales": "09.11.2026",
+    "Stock": "125",
+    "Profit": "80"
+  },
+  {
+    "Purchase": "04.11.2026",
+    "": "",
+    "Sales": "09.11.2026",
+    "Stock": "126",
+    "Profit": "130"
+  },
+  {
+    "Purchase": "04.11.2026",
+    "": "",
+    "Sales": "09.11.2026",
+    "Stock": "127",
+    "Profit": "70"
+  },
+  {
+    "Purchase": "04.11.2026",
+    "": "",
+    "Sales": "09.11.2026",
+    "Stock": "128",
+    "Profit": "230"
+  },
+  {
+    "Purchase": "05.11.2026",
+    "": "",
+    "Sales": "09.11.2026",
+    "Stock": "",
+    "Profit": "120"
+  },
+  {
+    "Purchase": "05.11.2026",
+    "": "",
+    "Sales": "09.11.2026",
+    "Stock": "",
+    "Profit": "200"
+  },
+  {
+    "Purchase": "06.11.2026",
+    "": "",
+    "Sales": "11.11.2026",
+    "Stock": "",
+    "Profit": "600"
+  },
+  {
+    "Purchase": "06.11.2026",
+    "": "",
+    "Sales": "11.11.2026",
+    "Stock": "",
+    "Profit": "200"
+  },
+  {
+    "Purchase": "06.11.2026",
+    "": "",
+    "Sales": "11.11.2026",
+    "Stock": "",
+    "Profit": "156"
+  },
+  {
+    "Purchase": "09.11.2026",
+    "": "",
+    "Sales": "12.11.2026",
+    "Stock": "",
+    "Profit": "156"
+  },
+  {
+    "Purchase": "09.11.2026",
+    "": "",
+    "Sales": "12.11.2026",
+    "Stock": "",
+    "Profit": "150"
+  },
+  {
+    "Purchase": "12.11.2026",
+    "": "",
+    "Sales": "12.11.2026",
+    "Stock": "",
+    "Profit": "238"
+  },
+  {
+    "Purchase": "12.11.2026",
+    "": "",
+    "Sales": "12.11.2026",
+    "Stock": "",
+    "Profit": "0"
+  },
+  {
+    "Purchase": "17.11.2026",
+    "": "",
+    "Sales": "12.11.2026",
+    "Stock": "",
+    "Profit": "0"
+  },
+  {
+    "Purchase": "17.11.2026",
+    "": "",
+    "Sales": "13.11.2026",
+    "Stock": "",
+    "Profit": "80"
+  },
+  {
+    "Purchase": "17.11.2026",
+    "": "",
+    "Sales": "13.11.2026",
+    "Stock": "",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "17.11.2026",
+    "": "",
+    "Sales": "17.11.2026",
+    "Stock": "",
+    "Profit": "47"
+  },
+  {
+    "Purchase": "20.11.2026",
+    "": "",
+    "Sales": "17.11.2026",
+    "Stock": "",
+    "Profit": "162"
+  },
+  {
+    "Purchase": "20.11.2026",
+    "": "",
+    "Sales": "17.11.2026",
+    "Stock": "",
+    "Profit": "312"
+  },
+  {
+    "Purchase": "20.11.2026",
+    "": "",
+    "Sales": "17.11.2026",
+    "Stock": "",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "20.11.2026",
+    "": "",
+    "Sales": "17.11.2026",
+    "Stock": "",
+    "Profit": "250"
+  },
+  {
+    "Purchase": "24.11.2026",
+    "": "",
+    "Sales": "17.11.2026",
+    "Stock": "",
+    "Profit": "80"
+  },
+  {
+    "Purchase": "25.11.2026",
+    "": "",
+    "Sales": "17.11.2026",
+    "Stock": "",
+    "Profit": "200"
+  },
+  {
+    "Purchase": "26.11.2026",
+    "": "",
+    "Sales": "20.11.2026",
+    "Stock": "",
+    "Profit": "56"
+  },
+  {
+    "Purchase": "27.11.2026",
+    "": "",
+    "Sales": "20.11.2026",
+    "Stock": "",
+    "Profit": "56"
+  },
+  {
+    "Purchase": "27.11.2026",
+    "": "",
+    "Sales": "21.11.2026",
+    "Stock": "",
+    "Profit": "93"
+  },
+  {
+    "Purchase": "27.11.2026",
+    "": "",
+    "Sales": "21.11.2026",
+    "Stock": "",
+    "Profit": "92"
+  },
+  {
+    "Purchase": "27.11.2026",
+    "": "",
+    "Sales": "21.11.2026",
+    "Stock": "",
+    "Profit": "135"
+  },
+  {
+    "Purchase": "27.11.2026",
+    "": "",
+    "Sales": "22.11.2026",
+    "Stock": "",
+    "Profit": "112"
+  },
+  {
+    "Purchase": "01.12.2026",
+    "": "",
+    "Sales": "23.11.2026",
+    "Stock": "",
+    "Profit": "112"
+  },
+  {
+    "Purchase": "01.12.2026",
+    "": "",
+    "Sales": "23.11.2026",
+    "Stock": "",
+    "Profit": "47"
+  },
+  {
+    "Purchase": "02.12.2026",
+    "": "",
+    "Sales": "23.11.2026",
+    "Stock": "",
+    "Profit": "28"
+  },
+  {
+    "Purchase": "02.12.2026",
+    "": "",
+    "Sales": "23.11.2026",
+    "Stock": "",
+    "Profit": "28"
+  },
+  {
+    "Purchase": "02.12.2026",
+    "": "",
+    "Sales": "25.11.2026",
+    "Stock": "",
+    "Profit": "192"
+  },
+  {
+    "Purchase": "02.12.2026",
+    "": "",
+    "Sales": "25.11.2026",
+    "Stock": "",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "03.12.2026",
+    "": "",
+    "Sales": "25.11.2026",
+    "Stock": "",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "25.11.2026",
+    "Stock": "",
+    "Profit": "50"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "26.11.2026",
+    "Stock": "",
+    "Profit": "228"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "27.11.2026",
+    "Stock": "",
+    "Profit": "93"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "27.11.2026",
+    "Stock": "",
+    "Profit": "86"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "27.11.2026",
+    "Stock": "",
+    "Profit": "262"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "01.12.2026",
+    "Stock": "",
+    "Profit": "128"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "01.12.2026",
+    "Stock": "",
+    "Profit": "206"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "01.12.2026",
+    "Stock": "",
+    "Profit": "108"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "01.12.2026",
+    "Stock": "",
+    "Profit": "80"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "02.12.2026",
+    "Stock": "",
+    "Profit": "234"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "02.12.2026",
+    "Stock": "",
+    "Profit": "150"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "02.12.2026",
+    "Stock": "",
+    "Profit": "100"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "03.12.2026",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "03.12.2026",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "03.12.2026",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "03.12.2026",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "04.12.2026",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "04.12.2026",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "05.12.2026",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "05.12.2026",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "05.12.2026",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "05.12.2026",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "05.12.2026",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "05.12.2026",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "06.12.2027 wellcore 307g",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": "23925.5"
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  },
+  {
+    "Purchase": "",
+    "": "",
+    "Sales": "",
+    "Stock": "",
+    "Profit": ""
+  }
+]

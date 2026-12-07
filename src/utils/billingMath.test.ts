@@ -2,11 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildWhatsAppInvoiceMessage,
+  calculateAvailableBalance,
   calculateAvailableProfit,
+  calculateAvailablePurchase,
   calculateCartTotals,
   calculateProfitSummary,
   formatInvoiceNumber,
+  getRateBatchProductName,
   getStockAndExpiryStatus,
+  stripRateBatchSuffix,
 } from './billingMath.ts';
 
 test('calculateCartTotals computes CGST+SGST inclusive retail GST and discount accurately', () => {
@@ -170,38 +174,67 @@ test('formatInvoiceNumber formats PG-YYYYMMDD-000001 invoice numbers sequentiall
   assert.match(msgWithAddr, /Delivery Address: Zoo Road Tiniali, Guwahati/);
 });
 
-test('calculateAvailableProfit subtracts monthly purchases from monthly net profit without double-counting expenses', () => {
+test('calculateAvailablePurchase computes (Sales - Credit) - Purchases - Expenses accurately', () => {
   assert.equal(
-    calculateAvailableProfit({
-      monthlyNetProfit: 21500,
-      monthlyPurchases: 10000,
+    calculateAvailablePurchase({
+      totalSales: 168746,
+      totalCustomerCredit: 13842,
+      totalPurchases: 233315.08,
+      totalExpenses: 12655,
     }),
-    11500
+    -91066.08
   );
 
   assert.equal(
     calculateAvailableProfit({
-      monthlyNetProfit: -1000,
-      monthlyPurchases: 0,
+      totalSales: 0,
+      totalCustomerCredit: 0,
+      totalPurchases: 0,
+      totalExpenses: 1000,
     }),
     -1000
   );
 
   assert.equal(
-    calculateAvailableProfit({
-      monthlyNetProfit: 1196,
-      monthlyPurchases: 17280,
+    calculateAvailablePurchase({
+      totalSales: 120000,
+      totalCustomerCredit: 20000,
+      totalPurchases: 80000,
+      totalExpenses: 5000,
     }),
-    -16084
-  );
-
-  assert.equal(
-    calculateAvailableProfit({
-      monthlyNetProfit: 900.4,
-      monthlyPurchases: 200.2,
-    }),
-    700.2
+    15000
   );
 });
+
+test('getRateBatchProductName separates old and new purchase rates cleanly', () => {
+  assert.equal(getRateBatchProductName('Wellcore 122 gm', 287), 'Wellcore 122 gm (₹287)');
+  assert.equal(
+    getRateBatchProductName('Wellcore 122 gm (₹294)', 287.5),
+    'Wellcore 122 gm (₹287.5)'
+  );
+  assert.equal(stripRateBatchSuffix('Wellcore 122 gm (₹294)'), 'Wellcore 122 gm');
+});
+
+test('calculateAvailableBalance reconciles sales, credit, capital, paid purchases, and cash expenses to 9030', () => {
+  const balance = calculateAvailableBalance({
+    totalSales: 168746,
+    totalCustomerCredit: 13842,
+    totalPurchasesPaid: 220805, // 72466 opening capital material + 148339 store cash purchases
+    totalCashExpenses: 12535, // Aman store counter expenses
+    netCapitalCashIn: 87466, // 72466 opening material capital + 15000 Bicky cash
+  });
+  assert.equal(balance, 9030);
+
+  // Collecting 1000 from customer credit adds 1000 to available balance
+  const afterCollection = calculateAvailableBalance({
+    totalSales: 168746,
+    totalCustomerCredit: 12842,
+    totalPurchasesPaid: 220805,
+    totalCashExpenses: 12535,
+    netCapitalCashIn: 87466,
+  });
+  assert.equal(afterCollection, 10030);
+});
+
 
 

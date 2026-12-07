@@ -10,12 +10,14 @@ import {
   BusinessError,
   bulkImportCustomers,
   bulkImportProducts,
+  createCapitalEntry,
   createCustomer,
   createExpense,
   createPosInvoice,
   createProduct,
   createPurchase,
   createSupplier,
+  deleteCapitalEntry,
   deleteCustomer,
   deleteExpense,
   deleteInvoice,
@@ -27,6 +29,7 @@ import {
   getCustomerLedger,
   getDashboardData,
   getInvoiceById,
+  listCapitalEntries,
   listCustomers,
   listExpenses,
   listInvoices,
@@ -332,10 +335,9 @@ app.patch('/api/users/:id', requireAuth, requireAdmin, async (req: AuthRequest, 
 // DASHBOARD
 // ==========================================
 
-app.get('/api/dashboard', requireAuth, async (req: AuthRequest, res: Response) => {
+app.get('/api/dashboard', requireAuth, async (_req: AuthRequest, res: Response) => {
   try {
-    const month = typeof req.query.month === 'string' ? req.query.month : undefined;
-    const data = await getDashboardData(month);
+    const data = await getDashboardData();
     res.json(data);
   } catch (err) {
     handleError(res, err, 'Failed to load dashboard.');
@@ -423,7 +425,7 @@ app.post('/api/products', requireAuth, async (req: AuthRequest, res: Response) =
       gstRate:
         b.gstRate !== undefined && b.gstRate !== '' && Number.isFinite(Number(b.gstRate))
           ? Math.max(0, Number(b.gstRate))
-          : 18,
+          : 0,
     });
     res.status(201).json(created);
   } catch (err) {
@@ -456,7 +458,7 @@ app.post('/api/products/import', requireAuth, async (req: AuthRequest, res: Resp
         barcode: String(r.barcode),
         expiryDate: String(r.expiryDate || ''),
         batchNumber: String(r.batchNumber || ''),
-        gstRate: Number(r.gstRate ?? 18),
+        gstRate: Number(r.gstRate ?? 0),
       };
     });
     const result = await bulkImportProducts(cleanRows, mode === 'skip' ? 'skip' : 'upsert');
@@ -643,7 +645,7 @@ app.post('/api/customers/:id/payments', requireAuth, async (req: AuthRequest, re
 
 app.get('/api/invoices', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
-    const limit = req.query.limit ? Math.min(200, Number(req.query.limit)) : 50;
+    const limit = req.query.limit ? Math.min(2000, Math.max(1, Number(req.query.limit))) : 50;
     res.json(await listInvoices(limit));
   } catch (err) {
     handleError(res, err, 'Failed to load invoices.');
@@ -901,6 +903,58 @@ app.delete(
 );
 
 // ==========================================
+// CAPITAL & PARTNER CASH-IN
+// ==========================================
+
+app.get('/api/capital', requireAuth, async (_req: AuthRequest, res: Response) => {
+  try {
+    res.json(await listCapitalEntries());
+  } catch (err) {
+    handleError(res, err, 'Failed to load capital entries.');
+  }
+});
+
+app.post('/api/capital', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const b = req.body || {};
+    if (!b.title || !b.amount) {
+      return res.status(400).json({ error: 'Capital title and amount are required.' });
+    }
+    const created = await createCapitalEntry({
+      title: String(b.title),
+      partnerName: b.partnerName ? String(b.partnerName) : 'Store Capital',
+      entryType: b.entryType ? String(b.entryType) : 'cash_in',
+      amount: Number(b.amount),
+      entryDate: b.entryDate
+        ? String(b.entryDate)
+        : new Date().toISOString().slice(0, 10),
+      notes: b.notes ? String(b.notes) : '',
+      createdByUid: req.authUser?.uid || 'unknown',
+    });
+    res.status(201).json(created);
+  } catch (err) {
+    handleError(res, err, 'Failed to record capital entry.');
+  }
+});
+
+app.delete(
+  '/api/capital/:id',
+  requireAuth,
+  requireAdmin,
+  async (req: AuthRequest, res: Response) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Invalid capital entry ID.' });
+      }
+      res.json({ deleted: await deleteCapitalEntry(id) });
+    } catch (err) {
+      handleError(res, err, 'Failed to delete capital entry.');
+    }
+  }
+);
+
+// ==========================================
 // REPORTS & DATABASE BACKUP
 // ==========================================
 
@@ -956,8 +1010,23 @@ async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true, hmr: false },
+      server: { middlewareMode: true, hmr: false, ws: false },
       appType: 'spa',
+    });
+    app.get('/@vite/client', async (_req: Request, res: Response, next) => {
+      try {
+        const result = await vite.transformRequest('/@vite/client');
+        if (!result?.code) return next();
+        const patched = result.code.replace(
+          /transport\.connect\(createHMRHandler\(handleMessage\)\);?/,
+          '/* HMR WebSocket connection disabled */'
+        );
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+        return res.send(patched);
+      } catch {
+        return next();
+      }
     });
     app.use(vite.middlewares);
   } else {

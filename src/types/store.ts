@@ -151,15 +151,35 @@ export interface Expense {
   createdAt: string;
 }
 
+export interface CapitalEntry {
+  id: number;
+  title: string;
+  partnerName: string;
+  entryType: 'cash_in' | 'withdrawal' | 'setup_investment' | string;
+  amount: string;
+  entryDate: string;
+  notes: string;
+  createdByUid: string;
+  createdAt: string;
+}
+
 export interface DashboardData {
   kpis: {
     todaySales: number;
-    monthlySales: number;
-    monthlyPurchases: number;
+    totalSales: number;
+    collectedSales: number;
+    totalPurchases: number;
+    totalPurchasesPaid: number;
+    totalSupplierPayable: number;
     totalProfit: number;
     availableProfit: number;
+    availablePurchase: number;
+    availableBalance: number;
     grossProfit: number;
     totalExpenses: number;
+    totalCashExpenses: number;
+    netCapitalCashIn: number;
+    setupInvestmentTotal: number;
     overallNetProfit: number;
     totalProducts: number;
     lowStockCount: number;

@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, ilike, lte, ne, or, sql } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
+  capitalEntries,
   customerPayments,
   customers,
   expenses,
@@ -15,11 +16,14 @@ import {
   users,
 } from './schema.ts';
 import {
-  calculateAvailableProfit,
+  calculateAvailableBalance,
   calculateCartTotals,
   calculateProfitSummary,
   formatInvoiceNumber,
+  formatRateTag,
+  getRateBatchProductName,
   getStockAndExpiryStatus,
+  stripRateBatchSuffix,
   type GstType,
 } from '../utils/billingMath.ts';
 import {
@@ -127,7 +131,7 @@ export async function createProduct(input: {
       : 5;
     const cleanGst = Number.isFinite(Number(input.gstRate))
       ? Math.max(0, Number(input.gstRate))
-      : 18;
+      : 0;
     const cleanBarcode = input.barcode?.trim() || '';
 
     if (cleanBarcode) {
@@ -528,13 +532,13 @@ export async function getCustomerLedger(customerId: number) {
       .select()
       .from(invoices)
       .where(eq(invoices.customerId, customerId))
-      .orderBy(desc(invoices.createdAt));
+      .orderBy(desc(invoices.createdAt), desc(invoices.id));
 
     const payments = await db
       .select()
       .from(customerPayments)
       .where(eq(customerPayments.customerId, customerId))
-      .orderBy(desc(customerPayments.createdAt));
+      .orderBy(desc(customerPayments.createdAt), desc(customerPayments.id));
 
     return { customer, invoices: customerInvoices, payments };
   } catch (err) {
@@ -693,7 +697,7 @@ export async function createPosInvoice(input: {
 
       const [{ maxSeq }] = await tx
         .select({
-          maxSeq: sql<number>`COALESCE(MAX(CASE WHEN ${invoices.invoiceNumber} ~ '^[0-9]+$' THEN (${invoices.invoiceNumber})::bigint ELSE 0 END), 0)::int`,
+          maxSeq: sql<number>`COALESCE(MAX(CASE WHEN ${invoices.invoiceNumber} ~ '^(PG-[0-9]{8}-)?[0-9]+$' THEN (SUBSTRING(${invoices.invoiceNumber} FROM '([0-9]+)$'))::bigint ELSE 0 END), 0)::int`,
         })
         .from(invoices);
 
@@ -809,7 +813,7 @@ export async function listInvoices(limit = 50) {
     const rows = await db
       .select()
       .from(invoices)
-      .orderBy(desc(invoices.createdAt))
+      .orderBy(desc(invoices.createdAt), desc(invoices.id))
       .limit(limit);
     return rows;
   } catch (err) {
@@ -955,7 +959,7 @@ export async function listPurchases() {
     const rows = await db
       .select()
       .from(purchases)
-      .orderBy(desc(purchases.createdAt));
+      .orderBy(desc(purchases.purchaseDate), desc(purchases.createdAt), desc(purchases.id));
 
     const allItems = await db.select().from(purchaseItems);
     const itemsByPurchase = new Map<number, typeof allItems>();
@@ -1022,30 +1026,92 @@ export async function createPurchase(input: {
         const lineTotal = item.quantity * item.unitCost;
         totalAmount += lineTotal;
 
-        const updateFields: Record<string, unknown> = {
-          quantity: sql`${products.quantity} + ${item.quantity}`,
-          purchasePrice: toMoneyStr(item.unitCost),
-          updatedAt: new Date(),
-        };
-        if (item.batchNumber?.trim()) {
-          updateFields.batchNumber = item.batchNumber.trim();
-        }
-        if (item.expiryDate?.trim()) {
-          updateFields.expiryDate = item.expiryDate.trim();
-        }
+        let targetProd = prod;
+        const rateDiff = Math.abs(toNum(prod.purchasePrice) - item.unitCost);
 
-        await tx
-          .update(products)
-          .set(updateFields)
-          .where(eq(products.id, prod.id));
+        if (rateDiff > 0.01 && prod.quantity > 0) {
+          // Keep old-rate stock separate from new-rate stock
+          const baseName = stripRateBatchSuffix(prod.name);
+          const rateBatchName = getRateBatchProductName(baseName, item.unitCost);
+          const candidates = await tx
+            .select()
+            .from(products)
+            .where(or(eq(products.name, baseName), eq(products.name, rateBatchName)));
+
+          const sameRateMatch = candidates.find(
+            (c) => Math.abs(toNum(c.purchasePrice) - item.unitCost) <= 0.01
+          );
+
+          if (sameRateMatch) {
+            targetProd = sameRateMatch;
+            const updateFields: Record<string, unknown> = {
+              quantity: sql`${products.quantity} + ${item.quantity}`,
+              purchasePrice: toMoneyStr(item.unitCost),
+              updatedAt: new Date(),
+            };
+            if (item.batchNumber?.trim()) updateFields.batchNumber = item.batchNumber.trim();
+            if (item.expiryDate?.trim()) updateFields.expiryDate = item.expiryDate.trim();
+            await tx.update(products).set(updateFields).where(eq(products.id, targetProd.id));
+          } else {
+            const candidateBarcode = prod.barcode
+              ? `${prod.barcode}-R${formatRateTag(item.unitCost)}`
+              : '';
+            let safeBarcode = candidateBarcode;
+            if (candidateBarcode) {
+              const [dupBc] = await tx
+                .select({ id: products.id })
+                .from(products)
+                .where(eq(products.barcode, candidateBarcode))
+                .limit(1);
+              if (dupBc) safeBarcode = `${candidateBarcode}-${Date.now().toString().slice(-4)}`;
+            }
+
+            const [createdBatch] = await tx
+              .insert(products)
+              .values({
+                name: rateBatchName,
+                brand: prod.brand,
+                category: prod.category,
+                imageUrl: prod.imageUrl,
+                purchasePrice: toMoneyStr(item.unitCost),
+                sellingPrice: prod.sellingPrice,
+                mrp: prod.mrp,
+                quantity: item.quantity,
+                lowStockThreshold: prod.lowStockThreshold,
+                barcode: safeBarcode,
+                expiryDate: item.expiryDate?.trim() || prod.expiryDate,
+                batchNumber: item.batchNumber?.trim() || prod.batchNumber,
+                gstRate: prod.gstRate,
+              })
+              .returning();
+            targetProd = createdBatch;
+          }
+        } else {
+          const updateFields: Record<string, unknown> = {
+            quantity: sql`${products.quantity} + ${item.quantity}`,
+            purchasePrice: toMoneyStr(item.unitCost),
+            updatedAt: new Date(),
+          };
+          if (item.batchNumber?.trim()) {
+            updateFields.batchNumber = item.batchNumber.trim();
+          }
+          if (item.expiryDate?.trim()) {
+            updateFields.expiryDate = item.expiryDate.trim();
+          }
+
+          await tx
+            .update(products)
+            .set(updateFields)
+            .where(eq(products.id, prod.id));
+        }
 
         lineRecords.push({
-          productId: prod.id,
-          productName: prod.name,
+          productId: targetProd.id,
+          productName: targetProd.name,
           quantity: item.quantity,
           unitCost: toMoneyStr(item.unitCost),
-          batchNumber: item.batchNumber?.trim() || prod.batchNumber,
-          expiryDate: item.expiryDate?.trim() || prod.expiryDate,
+          batchNumber: item.batchNumber?.trim() || targetProd.batchNumber,
+          expiryDate: item.expiryDate?.trim() || targetProd.expiryDate,
           lineTotal: toMoneyStr(lineTotal),
         });
       }
@@ -1055,11 +1121,46 @@ export async function createPurchase(input: {
       const paymentStatus =
         balance === 0 ? 'Paid' : paidAmount > 0 ? 'Partial' : 'Unpaid';
 
-      const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      const [{ count }] = await tx
-        .select({ count: sql<number>`count(*)::int` })
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(900002)`);
+
+      const dateTag = (input.purchaseDate || new Date().toISOString().slice(0, 10)).replace(
+        /-/g,
+        ''
+      );
+      const [{ maxPoSeq }] = await tx
+        .select({
+          maxPoSeq: sql<number>`COALESCE(MAX(CASE WHEN ${purchases.purchaseNumber} ~ '^PO-[0-9]{8}-[0-9]+$' THEN (SUBSTRING(${purchases.purchaseNumber} FROM '([0-9]+)$'))::bigint ELSE 0 END), 0)::int`,
+        })
         .from(purchases);
-      const poNumber = `PO-${dateTag}-${String(count + 1).padStart(4, '0')}`;
+      const [poCounterRow] = await tx
+        .select()
+        .from(storeCounters)
+        .where(eq(storeCounters.key, 'purchase_seq'))
+        .limit(1);
+
+      let nextPoSeq =
+        Math.max(poCounterRow ? Number(poCounterRow.value) || 0 : 0, Number(maxPoSeq) || 0) +
+        1;
+      let poNumber = `PO-${dateTag}-${String(nextPoSeq).padStart(4, '0')}`;
+
+      while (true) {
+        const [clash] = await tx
+          .select({ id: purchases.id })
+          .from(purchases)
+          .where(eq(purchases.purchaseNumber, poNumber))
+          .limit(1);
+        if (!clash) break;
+        nextPoSeq += 1;
+        poNumber = `PO-${dateTag}-${String(nextPoSeq).padStart(4, '0')}`;
+      }
+
+      await tx
+        .insert(storeCounters)
+        .values({ key: 'purchase_seq', value: nextPoSeq })
+        .onConflictDoUpdate({
+          target: storeCounters.key,
+          set: { value: nextPoSeq },
+        });
 
       const [createdPurchase] = await tx
         .insert(purchases)
@@ -1343,31 +1444,97 @@ export async function deleteExpense(id: number) {
 }
 
 // ==========================================
+// CAPITAL & PARTNER INVESTMENT
+// ==========================================
+
+export async function listCapitalEntries() {
+  try {
+    return await db
+      .select()
+      .from(capitalEntries)
+      .orderBy(desc(capitalEntries.entryDate), desc(capitalEntries.id));
+  } catch (err) {
+    console.error('Failed to list capital entries:', err);
+    throw new Error('Failed to load capital entries.', { cause: err });
+  }
+}
+
+export async function createCapitalEntry(input: {
+  title: string;
+  partnerName?: string;
+  entryType?: string;
+  amount: number;
+  entryDate: string;
+  notes?: string;
+  createdByUid: string;
+}) {
+  if (!input.title || !input.title.trim()) {
+    throw new BusinessError('Capital entry title is required.', 400);
+  }
+  if (!Number.isFinite(input.amount) || input.amount <= 0) {
+    throw new BusinessError('Amount must be greater than zero.', 400);
+  }
+  const allowedTypes = new Set(['cash_in', 'withdrawal', 'setup_investment']);
+  const entryType = allowedTypes.has(input.entryType || '')
+    ? String(input.entryType)
+    : 'cash_in';
+
+  try {
+    const [created] = await db
+      .insert(capitalEntries)
+      .values({
+        title: input.title.trim(),
+        partnerName: input.partnerName?.trim() || 'Store Capital',
+        entryType,
+        amount: toMoneyStr(input.amount),
+        entryDate: input.entryDate || new Date().toISOString().slice(0, 10),
+        notes: input.notes?.trim() || '',
+        createdByUid: input.createdByUid,
+      })
+      .returning();
+    return created;
+  } catch (err) {
+    console.error('Failed to create capital entry:', err);
+    throw new Error('Failed to record capital entry.', { cause: err });
+  }
+}
+
+export async function deleteCapitalEntry(id: number) {
+  try {
+    const [deleted] = await db
+      .delete(capitalEntries)
+      .where(eq(capitalEntries.id, id))
+      .returning();
+    if (!deleted) throw new BusinessError('Capital record not found.', 404);
+    return deleted;
+  } catch (err) {
+    if (err instanceof BusinessError) throw err;
+    console.error('Failed to delete capital entry:', err);
+    throw new Error('Failed to delete capital entry.', { cause: err });
+  }
+}
+
+// ==========================================
 // DASHBOARD & ANALYTICS
 // ==========================================
 
-export async function getDashboardData(month?: string) {
+export async function getDashboardData() {
   try {
     const allProducts = await db.select().from(products);
     const allInvoices = await db
       .select()
       .from(invoices)
-      .orderBy(desc(invoices.createdAt));
+      .orderBy(desc(invoices.createdAt), desc(invoices.id));
     const allExpenses = await db.select().from(expenses);
     const allPurchases = await db.select().from(purchases);
+    const allSuppliers = await db.select().from(suppliers);
     const allCustomers = await db.select().from(customers);
+    const allCapital = await db.select().from(capitalEntries);
 
     const now = new Date();
     const todayStr = now.toISOString().slice(0, 10);
-    // Period for the Sales / Purchase / Profit / Expense cards:
-    //  - no month given  -> ALL TIME (running totals, nothing resets)
-    //  - month = YYYY-MM -> only that month
-    const period = month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : '';
 
     let todaySales = 0;
-    let monthlySales = 0;
-    let monthlyTax = 0;
-    let monthlyCost = 0;
     let allTimeSales = 0;
     let allTimeTax = 0;
     let allTimeCost = 0;
@@ -1396,11 +1563,6 @@ export async function getDashboardData(month?: string) {
       if (invDate === todayStr) {
         todaySales += amt;
       }
-      if (!period || invDate.startsWith(period)) {
-        monthlySales += amt;
-        monthlyTax += tax;
-        monthlyCost += cost;
-      }
 
       const bucket = dailyMap.get(invDate);
       if (bucket) {
@@ -1409,13 +1571,13 @@ export async function getDashboardData(month?: string) {
       }
     }
 
-    let monthlyExpenses = 0;
     let allTimeExpenses = 0;
+    let totalCashExpenses = 0;
     for (const exp of allExpenses) {
       const amt = toNum(exp.amount);
       allTimeExpenses += amt;
-      if (!period || exp.expenseDate.startsWith(period)) {
-        monthlyExpenses += amt;
+      if (exp.paymentMethod !== 'Partner') {
+        totalCashExpenses += amt;
       }
       const bucket = dailyMap.get(exp.expenseDate);
       if (bucket) {
@@ -1423,13 +1585,35 @@ export async function getDashboardData(month?: string) {
       }
     }
 
-    let monthlyPurchases = 0;
     let allTimePurchases = 0;
+    let purchasePaidSum = 0;
     for (const pur of allPurchases) {
-      const purDate = pur.purchaseDate || pur.createdAt.toISOString().slice(0, 10);
       allTimePurchases += toNum(pur.totalAmount);
-      if (!period || purDate.startsWith(period)) {
-        monthlyPurchases += toNum(pur.totalAmount);
+      purchasePaidSum += toNum(pur.paidAmount);
+    }
+
+    let totalPurchasesPaid = 0;
+    let totalSupplierPayable = 0;
+    if (allSuppliers.length > 0) {
+      for (const sup of allSuppliers) {
+        totalPurchasesPaid += toNum(sup.totalPaid);
+        totalSupplierPayable += Math.max(0, toNum(sup.balancePayable));
+      }
+    } else {
+      totalPurchasesPaid = purchasePaidSum;
+      totalSupplierPayable = Math.max(0, allTimePurchases - purchasePaidSum);
+    }
+
+    let netCapitalCashIn = 0;
+    let setupInvestmentTotal = 0;
+    for (const cap of allCapital) {
+      const amt = toNum(cap.amount);
+      if (cap.entryType === 'cash_in') {
+        netCapitalCashIn += amt;
+      } else if (cap.entryType === 'withdrawal') {
+        netCapitalCashIn -= amt;
+      } else if (cap.entryType === 'setup_investment') {
+        setupInvestmentTotal += amt;
       }
     }
 
@@ -1437,13 +1621,6 @@ export async function getDashboardData(month?: string) {
     for (const cust of allCustomers) {
       totalCustomerCredit += Math.max(0, toNum(cust.outstandingBalance));
     }
-
-    const monthlyProfitSummary = calculateProfitSummary({
-      grossSales: monthlySales,
-      taxCollected: monthlyTax,
-      costOfGoods: monthlyCost,
-      operatingExpenses: monthlyExpenses,
-    });
 
     const overallProfitSummary = calculateProfitSummary({
       grossSales: allTimeSales,
@@ -1479,22 +1656,32 @@ export async function getDashboardData(month?: string) {
       categoryTotals.set(p.category, existingCat);
     }
 
-    // Available profit carries forward across months: all-time net profit
-    // minus all-time purchases (it does NOT reset when a new month starts).
-    const availableProfit = calculateAvailableProfit({
-      monthlyNetProfit: overallProfitSummary.netProfit,
-      monthlyPurchases: allTimePurchases,
+    const availableBalance = calculateAvailableBalance({
+      totalSales: allTimeSales,
+      totalCustomerCredit,
+      totalPurchasesPaid,
+      totalCashExpenses,
+      netCapitalCashIn,
     });
+    const collectedSales = Math.round((allTimeSales - totalCustomerCredit) * 100) / 100;
 
     return {
       kpis: {
         todaySales: Math.round(todaySales * 100) / 100,
-        monthlySales: Math.round(monthlySales * 100) / 100,
-        monthlyPurchases: Math.round(monthlyPurchases * 100) / 100,
-        totalProfit: monthlyProfitSummary.netProfit,
-        availableProfit,
-        grossProfit: monthlyProfitSummary.grossProfit,
-        totalExpenses: Math.round(monthlyExpenses * 100) / 100,
+        totalSales: Math.round(allTimeSales * 100) / 100,
+        collectedSales,
+        totalPurchases: Math.round(allTimePurchases * 100) / 100,
+        totalPurchasesPaid: Math.round(totalPurchasesPaid * 100) / 100,
+        totalSupplierPayable: Math.round(totalSupplierPayable * 100) / 100,
+        totalProfit: overallProfitSummary.netProfit,
+        availableProfit: availableBalance,
+        availablePurchase: availableBalance,
+        availableBalance,
+        grossProfit: overallProfitSummary.grossProfit,
+        totalExpenses: Math.round(allTimeExpenses * 100) / 100,
+        totalCashExpenses: Math.round(totalCashExpenses * 100) / 100,
+        netCapitalCashIn: Math.round(netCapitalCashIn * 100) / 100,
+        setupInvestmentTotal: Math.round(setupInvestmentTotal * 100) / 100,
         overallNetProfit: overallProfitSummary.netProfit,
         totalProducts: allProducts.length,
         lowStockCount: lowStockProducts.length,
@@ -1539,8 +1726,8 @@ export async function generateReportData(
           .select()
           .from(invoices)
           .where(invoiceFilter)
-          .orderBy(desc(invoices.createdAt))
-      : await db.select().from(invoices).orderBy(desc(invoices.createdAt));
+          .orderBy(desc(invoices.createdAt), desc(invoices.id))
+      : await db.select().from(invoices).orderBy(desc(invoices.createdAt), desc(invoices.id));
 
     const filteredExpenses =
       fromDate && toDate
@@ -1550,8 +1737,11 @@ export async function generateReportData(
             .where(
               and(gte(expenses.expenseDate, fromDate), lte(expenses.expenseDate, toDate))
             )
-            .orderBy(desc(expenses.expenseDate))
-        : await db.select().from(expenses).orderBy(desc(expenses.expenseDate));
+            .orderBy(desc(expenses.expenseDate), desc(expenses.id))
+        : await db
+            .select()
+            .from(expenses)
+            .orderBy(desc(expenses.expenseDate), desc(expenses.id));
 
     if (
       reportType === 'daily' ||
@@ -1817,6 +2007,7 @@ export async function exportFullBackup() {
       allPurchaseItems,
       allSupplierPayments,
       allExpenses,
+      allCapitalEntries,
     ] = await Promise.all([
       db
         .select({
@@ -1840,6 +2031,7 @@ export async function exportFullBackup() {
       db.select().from(purchaseItems),
       db.select().from(supplierPayments),
       db.select().from(expenses),
+      db.select().from(capitalEntries),
     ]);
 
     return {
@@ -1857,6 +2049,7 @@ export async function exportFullBackup() {
         purchaseItems: allPurchaseItems,
         supplierPayments: allSupplierPayments,
         expenses: allExpenses,
+        capitalEntries: allCapitalEntries,
       },
     };
   } catch (err) {
@@ -2007,7 +2200,7 @@ export async function restoreFullBackup(payload: unknown): Promise<BackupRestore
             barcode,
             expiryDate: String(p.expiryDate || ''),
             batchNumber: String(p.batchNumber || ''),
-            gstRate: toMoneyStr(toNum(p.gstRate ?? 18)),
+            gstRate: toMoneyStr(toNum(p.gstRate ?? 0)),
             createdAt: parseSafeDate(p.createdAt),
             updatedAt: parseSafeDate(p.updatedAt),
           })
@@ -2172,8 +2365,9 @@ export async function restoreFullBackup(payload: unknown): Promise<BackupRestore
       for (const inv of tables.invoices) {
         const invoiceNumber = String(inv.invoiceNumber || '').trim();
         if (!invoiceNumber) continue;
-        if (/^\d+$/.test(invoiceNumber)) {
-          const parsedSeq = Number(invoiceNumber);
+        const seqMatch = /^(?:PG-[0-9]{8}-)?([0-9]+)$/.exec(invoiceNumber);
+        if (seqMatch) {
+          const parsedSeq = Number(seqMatch[1]);
           if (Number.isFinite(parsedSeq) && parsedSeq > maxRestoredSeq) {
             maxRestoredSeq = Math.floor(parsedSeq);
           }
@@ -2225,7 +2419,7 @@ export async function restoreFullBackup(payload: unknown): Promise<BackupRestore
       if (maxRestoredSeq > 0) {
         const [{ maxExistingSeq }] = await tx
           .select({
-            maxExistingSeq: sql<number>`COALESCE(MAX(CASE WHEN ${invoices.invoiceNumber} ~ '^[0-9]+$' THEN (${invoices.invoiceNumber})::bigint ELSE 0 END), 0)::int`,
+            maxExistingSeq: sql<number>`COALESCE(MAX(CASE WHEN ${invoices.invoiceNumber} ~ '^(PG-[0-9]{8}-)?[0-9]+$' THEN (SUBSTRING(${invoices.invoiceNumber} FROM '([0-9]+)$'))::bigint ELSE 0 END), 0)::int`,
           })
           .from(invoices);
         const [counterRow] = await tx
@@ -2323,6 +2517,44 @@ export async function restoreFullBackup(payload: unknown): Promise<BackupRestore
         });
         expenseKeys.add(key);
         summary.expensesRestored++;
+      }
+
+      // 9. Capital Entries
+      if (Array.isArray(tables.capitalEntries) && tables.capitalEntries.length > 0) {
+        const existingCap = await tx.select().from(capitalEntries);
+        const capKeys = new Set(
+          existingCap.map(
+            (c) =>
+              `${c.title.trim()}::${c.partnerName.trim()}::${c.entryType}::${toMoneyStr(toNum(c.amount))}::${c.entryDate}`
+          )
+        );
+        let capitalRestored = 0;
+        for (const cap of tables.capitalEntries) {
+          const title = String(cap.title || '').trim();
+          if (!title) continue;
+          const partnerName = String(cap.partnerName || 'Store Capital').trim();
+          const entryType = String(cap.entryType || 'cash_in');
+          const amountStr = toMoneyStr(toNum(cap.amount));
+          const entryDate = String(cap.entryDate || new Date().toISOString().slice(0, 10));
+          const key = `${title}::${partnerName}::${entryType}::${amountStr}::${entryDate}`;
+          if (capKeys.has(key)) {
+            summary.skippedDuplicates++;
+            continue;
+          }
+          await tx.insert(capitalEntries).values({
+            title,
+            partnerName,
+            entryType,
+            amount: amountStr,
+            entryDate,
+            notes: String(cap.notes || ''),
+            createdByUid: String(cap.createdByUid || ''),
+            createdAt: parseSafeDate(cap.createdAt),
+          });
+          capKeys.add(key);
+          capitalRestored++;
+        }
+        summary.capitalRestored = capitalRestored;
       }
 
       return summary;

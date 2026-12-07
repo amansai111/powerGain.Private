@@ -138,6 +138,18 @@ export interface BackupExpenseRow {
   createdAt?: string | Date;
 }
 
+export interface BackupCapitalEntryRow {
+  id?: number;
+  title: string;
+  partnerName?: string;
+  entryType?: string;
+  amount: string | number;
+  entryDate: string;
+  notes?: string;
+  createdByUid?: string;
+  createdAt?: string | Date;
+}
+
 export interface NormalizedBackupTables {
   products: BackupProductRow[];
   customers: BackupCustomerRow[];
@@ -149,6 +161,7 @@ export interface NormalizedBackupTables {
   purchaseItems: BackupPurchaseItemRow[];
   supplierPayments: BackupSupplierPaymentRow[];
   expenses: BackupExpenseRow[];
+  capitalEntries?: BackupCapitalEntryRow[];
 }
 
 export interface ValidatedBackupPayload {
@@ -166,6 +179,7 @@ export interface BackupRestoreResult {
   invoicesRestored: number;
   paymentsRestored: number;
   expensesRestored: number;
+  capitalRestored?: number;
   skippedDuplicates: number;
 }
 
@@ -189,6 +203,7 @@ const ALL_TABLE_KEYS = [
   'purchaseItems',
   'supplierPayments',
   'expenses',
+  'capitalEntries',
 ] as const;
 
 export function parseAndValidateBackup(
@@ -242,6 +257,7 @@ export function parseAndValidateBackup(
     purchaseItems: (rawTables.purchaseItems as BackupPurchaseItemRow[]) ?? [],
     supplierPayments: (rawTables.supplierPayments as BackupSupplierPaymentRow[]) ?? [],
     expenses: (rawTables.expenses as BackupExpenseRow[]) ?? [],
+    capitalEntries: (rawTables.capitalEntries as BackupCapitalEntryRow[]) ?? [],
   };
 
   const totalRecords =
@@ -254,7 +270,8 @@ export function parseAndValidateBackup(
     tables.purchases.length +
     tables.purchaseItems.length +
     tables.supplierPayments.length +
-    tables.expenses.length;
+    tables.expenses.length +
+    (tables.capitalEntries?.length ?? 0);
 
   return {
     ok: true,

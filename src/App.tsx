@@ -18,6 +18,7 @@ import { auth } from './lib/firebase';
 import type {
   AppTab,
   AuthUser,
+  CapitalEntry,
   Customer,
   DashboardData,
   Expense,
@@ -67,6 +68,7 @@ export default function App() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [capitalEntries, setCapitalEntries] = useState<CapitalEntry[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
@@ -118,14 +120,15 @@ export default function App() {
     setLoadingData(true);
     setDataError(null);
     try {
-      const [dash, prods, custs, sups, purchs, exps, invs] = await Promise.all([
+      const [dash, prods, custs, sups, purchs, exps, caps, invs] = await Promise.all([
         apiFetch<DashboardData>('/api/dashboard'),
         apiFetch<Product[]>('/api/products'),
         apiFetch<Customer[]>('/api/customers'),
         apiFetch<Supplier[]>('/api/suppliers'),
         apiFetch<Purchase[]>('/api/purchases'),
         apiFetch<Expense[]>('/api/expenses'),
-        apiFetch<Invoice[]>('/api/invoices?limit=200'),
+        apiFetch<CapitalEntry[]>('/api/capital'),
+        apiFetch<Invoice[]>('/api/invoices?limit=1000'),
       ]);
       setDashboard(dash);
       setProducts(prods);
@@ -133,6 +136,7 @@ export default function App() {
       setSuppliers(sups);
       setPurchases(purchs);
       setExpenses(exps);
+      setCapitalEntries(caps);
       setInvoices(invs);
     } catch (err) {
       setDataError(
@@ -442,6 +446,7 @@ export default function App() {
           {activeTab === 'expenses' && (
             <ExpensesView
               expenses={expenses}
+              capitalEntries={capitalEntries}
               invoices={invoices}
               userRole={currentUser.role}
               onRefresh={refreshAllStoreData}

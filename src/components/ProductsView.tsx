@@ -55,7 +55,7 @@ const EMPTY_FORM: ProductFormState = {
   barcode: '',
   expiryDate: '',
   batchNumber: '',
-  gstRate: '18',
+  gstRate: '0',
 };
 
 export function ProductsView({ products, userRole, onRefresh }: ProductsViewProps) {
@@ -246,7 +246,7 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
           ? 5
           : Math.max(1, Math.floor(Number(form.lowStockThreshold) || 5));
       const gstNum =
-        form.gstRate.trim() === '' ? 18 : Math.max(0, Number(form.gstRate) || 0);
+        form.gstRate.trim() === '' ? 0 : Math.max(0, Number(form.gstRate) || 0);
 
       const payload = {
         name: form.name.trim(),

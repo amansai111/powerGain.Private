@@ -26,8 +26,14 @@ test('parseProductExcelRows parses flexible column aliases and reports invalid r
       Qty: 8,
       Barcode: '890600999001',
       'Expiry Date': '30/09/2027',
-      Batch: 'ISO-2610',
+      'Batch Number': 'ISO-2610',
       'GST %': 18,
+    },
+    {
+      'Product Name': 'No GST Item',
+      'Purchase Price': 500,
+      'Selling Price': 700,
+      Barcode: '890600999002',
     },
     {
       'Product Name': 'Missing Barcode Item',
@@ -37,10 +43,12 @@ test('parseProductExcelRows parses flexible column aliases and reports invalid r
     },
   ]);
 
-  assert.equal(validRows.length, 1);
+  assert.equal(validRows.length, 2);
   assert.equal(validRows[0].category, 'Whey Protein');
   assert.equal(validRows[0].expiryDate, '2027-09-30');
   assert.equal(validRows[0].quantity, 8);
+  assert.equal(validRows[0].gstRate, 18);
+  assert.equal(validRows[1].gstRate, 0);
   assert.equal(errors.length, 1);
   assert.match(errors[0].message, /Missing Barcode/);
 });

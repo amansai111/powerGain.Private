@@ -16,6 +16,7 @@ export const EXPENSE_CATEGORIES = [
   'Transport Expenses',
   'Staff Salary',
   'Marketing',
+  'Store Setup & Investment',
   'Other Business Expenses',
 ] as const;
 
@@ -246,11 +247,49 @@ export function calculateProfitSummary(params: {
   };
 }
 
-export function calculateAvailableProfit(params: {
-  monthlyNetProfit: number;
-  monthlyPurchases: number;
+export function calculateAvailablePurchase(params: {
+  totalSales: number;
+  totalCustomerCredit: number;
+  totalPurchases: number;
+  totalExpenses: number;
 }): number {
-  return round2(params.monthlyNetProfit - params.monthlyPurchases);
+  const collectedSales = round2(params.totalSales - params.totalCustomerCredit);
+  return round2(collectedSales - params.totalPurchases - params.totalExpenses);
+}
+
+export function calculateAvailableBalance(params: {
+  totalSales: number;
+  totalCustomerCredit: number;
+  totalPurchasesPaid: number;
+  totalCashExpenses: number;
+  netCapitalCashIn: number;
+}): number {
+  const collectedSales = round2(params.totalSales - params.totalCustomerCredit);
+  return round2(
+    collectedSales +
+      params.netCapitalCashIn -
+      params.totalPurchasesPaid -
+      params.totalCashExpenses
+  );
+}
+
+export const calculateAvailableProfit = calculateAvailablePurchase;
+
+export function stripRateBatchSuffix(name: string): string {
+  return name.replace(/\s*\(₹[0-9]+(?:\.[0-9]+)?\)\s*$/, '').trim();
+}
+
+export function formatRateTag(rate: number): string {
+  const safe = round2(Math.max(0, rate));
+  if (Math.abs(safe - Math.round(safe)) < 0.001) {
+    return String(Math.round(safe));
+  }
+  return safe.toFixed(2).replace(/\.?0+$/, '');
+}
+
+export function getRateBatchProductName(existingName: string, unitCost: number): string {
+  const base = stripRateBatchSuffix(existingName);
+  return `${base} (₹${formatRateTag(unitCost)})`;
 }
 
 export function formatINR(value: number | string): string {

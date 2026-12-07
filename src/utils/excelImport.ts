@@ -156,7 +156,7 @@ export function parseProductExcelRows(rawRows: Array<Record<string, unknown>>): 
     const batchNumber = String(
       pickField(norm, ['Batch Number', 'Batch', 'Batch No', 'Lot']) ?? ''
     ).trim();
-    const gstRate = toNumber(pickField(norm, ['GST Rate', 'GST', 'Tax Rate', 'GST %']), 18);
+    const gstRate = toNumber(pickField(norm, ['GST Rate', 'GST', 'Tax Rate', 'GST %']), 0);
 
     if (!name) {
       errors.push({ rowNumber, message: 'Missing Product Name.' });
@@ -180,7 +180,7 @@ export function parseProductExcelRows(rawRows: Array<Record<string, unknown>>): 
       barcode,
       expiryDate,
       batchNumber,
-      gstRate: Number.isFinite(gstRate) && gstRate >= 0 ? gstRate : 18,
+      gstRate: Number.isFinite(gstRate) && gstRate >= 0 ? gstRate : 0,
     });
   });
 
@@ -263,7 +263,7 @@ export function downloadProductImportTemplate() {
       Barcode: '890600200101',
       'Expiry Date': '2027-09-30',
       'Batch Number': 'MT-NT-2601',
-      'GST Rate': 18,
+      'GST Rate': 0,
     },
     {
       'Product Name': 'Raw Whey Isolate 1kg',
@@ -277,7 +277,7 @@ export function downloadProductImportTemplate() {
       Barcode: '890600200102',
       'Expiry Date': '2027-11-15',
       'Batch Number': 'AS-RW-2604',
-      'GST Rate': 18,
+      'GST Rate': 0,
     },
   ];
   const ws = XLSX.utils.json_to_sheet(sample);
