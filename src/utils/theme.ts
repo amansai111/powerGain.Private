@@ -11,7 +11,7 @@ export const STORE_INFO = {
   name: 'PowerGain Supplements Store',
   address: 'Bonda Gaon, Opposite Assam Roofing Limited, Narangi, Guwahati - 781026',
   creator: 'Aman Sai',
-  contactNumber: '9365329917',
+  contactNumber: '9365329917, 87248 18644, 88224 58647',
 } as const;
 
 export const THEME_OPTIONS: ThemeOption[] = [

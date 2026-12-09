@@ -1,11 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Plus, Trash2, Wallet, X } from 'lucide-react';
+import { Edit3, Plus, Trash2, Wallet, X } from 'lucide-react';
 import type { CapitalEntry, Expense, Invoice, UserRole } from '../types/store';
 import { apiFetch } from '../utils/api';
 import {
   calculateProfitSummary,
   EXPENSE_CATEGORIES,
   formatINR,
+  PARTNER_ACTORS,
 } from '../utils/billingMath';
 
 interface ExpensesViewProps {
@@ -20,12 +21,13 @@ export function ExpensesView({
   expenses,
   capitalEntries = [],
   invoices,
-  userRole,
+  userRole: _userRole,
   onRefresh,
 }: ExpensesViewProps) {
   const [subTab, setSubTab] = useState<'expenses' | 'capital' | 'setup'>('expenses');
   const [catFilter, setCatFilter] = useState('All');
   const [showAdd, setShowAdd] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
   const [amount, setAmount] = useState('');
@@ -33,12 +35,14 @@ export function ExpensesView({
     new Date().toISOString().slice(0, 10)
   );
   const [paymentMethod, setPaymentMethod] = useState('Cash');
+  const [paidBy, setPaidBy] = useState('Store');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Add Capital / Partner Entry modal
+  // Add / Edit Capital / Partner Entry modal
   const [showCapitalModal, setShowCapitalModal] = useState(false);
+  const [editingCapital, setEditingCapital] = useState<CapitalEntry | null>(null);
   const [capTitle, setCapTitle] = useState('');
   const [capPartner, setCapPartner] = useState('');
   const [capType, setCapType] = useState<'cash_in' | 'withdrawal' | 'setup_investment'>('cash_in');
@@ -119,25 +123,60 @@ export function ExpensesView({
     [setupRows]
   );
 
-  async function handleCreateExpense(e: FormEvent) {
+  function openAddExpenseModal() {
+    setEditingExpense(null);
+    setTitle('');
+    setCategory(EXPENSE_CATEGORIES[0]);
+    setAmount('');
+    setExpenseDate(new Date().toISOString().slice(0, 10));
+    setPaymentMethod('Cash');
+    setPaidBy('Store');
+    setNotes('');
+    setShowAdd(true);
+  }
+
+  function openEditExpenseModal(exp: Expense) {
+    setEditingExpense(exp);
+    setTitle(exp.title);
+    setCategory(exp.category || EXPENSE_CATEGORIES[0]);
+    setAmount(String(Number(exp.amount || 0)));
+    setExpenseDate(exp.expenseDate || new Date().toISOString().slice(0, 10));
+    setPaymentMethod(exp.paymentMethod || 'Cash');
+    setPaidBy(exp.paidBy || 'Store');
+    setNotes(exp.notes || '');
+    setShowAdd(true);
+  }
+
+  async function handleSaveExpense(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
     setError(null);
     try {
-      await apiFetch('/api/expenses', {
-        method: 'POST',
-        body: JSON.stringify({
-          title,
-          category,
-          amount: Number(amount),
-          expenseDate,
-          paymentMethod,
-          notes,
-        }),
-      });
+      const payload = {
+        title,
+        category,
+        amount: Number(amount),
+        expenseDate,
+        paymentMethod,
+        paidBy,
+        notes,
+      };
+      if (editingExpense) {
+        await apiFetch(`/api/expenses/${editingExpense.id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
+      } else {
+        await apiFetch('/api/expenses', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+      }
       setShowAdd(false);
+      setEditingExpense(null);
       setTitle('');
       setAmount('');
+      setPaidBy('Store');
       setNotes('');
       onRefresh();
     } catch (err) {
@@ -157,30 +196,67 @@ export function ExpensesView({
     }
   }
 
-  async function handleCreateCapital(e: FormEvent) {
+  function openAddCapitalModal() {
+    setEditingCapital(null);
+    setCapTitle('');
+    setCapPartner('');
+    setCapType(subTab === 'setup' ? 'setup_investment' : 'cash_in');
+    setCapAmount('');
+    setCapDate(new Date().toISOString().slice(0, 10));
+    setCapNotes('');
+    setShowCapitalModal(true);
+  }
+
+  function openEditCapitalModal(cap: CapitalEntry) {
+    setEditingCapital(cap);
+    setCapTitle(cap.title);
+    setCapPartner(cap.partnerName || '');
+    setCapType(
+      cap.entryType === 'withdrawal'
+        ? 'withdrawal'
+        : cap.entryType === 'setup_investment'
+          ? 'setup_investment'
+          : 'cash_in'
+    );
+    setCapAmount(String(Number(cap.amount || 0)));
+    setCapDate(cap.entryDate || new Date().toISOString().slice(0, 10));
+    setCapNotes(cap.notes || '');
+    setShowCapitalModal(true);
+  }
+
+  async function handleSaveCapital(e: FormEvent) {
     e.preventDefault();
     setSavingCap(true);
     setError(null);
     try {
-      await apiFetch('/api/capital', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: capTitle,
-          partnerName: capPartner || 'Store Capital',
-          entryType: capType,
-          amount: Number(capAmount),
-          entryDate: capDate,
-          notes: capNotes,
-        }),
-      });
+      const payload = {
+        title: capTitle,
+        partnerName: capPartner || 'Store Capital',
+        entryType: capType,
+        amount: Number(capAmount),
+        entryDate: capDate,
+        notes: capNotes,
+      };
+      if (editingCapital) {
+        await apiFetch(`/api/capital/${editingCapital.id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
+      } else {
+        await apiFetch('/api/capital', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+      }
       setShowCapitalModal(false);
+      setEditingCapital(null);
       setCapTitle('');
       setCapPartner('');
       setCapAmount('');
       setCapNotes('');
       onRefresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to record capital entry.');
+      setError(err instanceof Error ? err.message : 'Failed to save capital entry.');
     } finally {
       setSavingCap(false);
     }
@@ -210,10 +286,7 @@ export function ExpensesView({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => {
-              setCapType(subTab === 'setup' ? 'setup_investment' : 'cash_in');
-              setShowCapitalModal(true);
-            }}
+            onClick={openAddCapitalModal}
             className="px-3.5 py-2.5 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border-strong)] text-xs sm:text-sm font-medium text-[var(--pg-text)] flex items-center gap-2 whitespace-nowrap shrink-0"
           >
             <Wallet className="w-4 h-4 text-[var(--pg-accent-text)]" />
@@ -221,7 +294,7 @@ export function ExpensesView({
           </button>
           <button
             type="button"
-            onClick={() => setShowAdd(true)}
+            onClick={openAddExpenseModal}
             className="px-4 py-2.5 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] text-[var(--pg-accent-fg)] text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
@@ -349,18 +422,16 @@ export function ExpensesView({
                     <th className="py-3 px-4 font-medium">Date</th>
                     <th className="py-3 px-3 font-medium">Expense Title</th>
                     <th className="py-3 px-3 font-medium">Category</th>
-                    <th className="py-3 px-3 font-medium">Method</th>
+                    <th className="py-3 px-3 font-medium">Method / Paid By</th>
                     <th className="py-3 px-3 font-medium text-right">Amount</th>
-                    {userRole === 'admin' && (
-                      <th className="py-3 px-4 font-medium text-right">Action</th>
-                    )}
+                    <th className="py-3 px-4 font-medium text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--pg-border)]">
                   {filteredExpenses.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={userRole === 'admin' ? 6 : 5}
+                        colSpan={6}
                         className="py-12 text-center text-[var(--pg-muted)]"
                       >
                         No expenses recorded for this category.
@@ -379,12 +450,26 @@ export function ExpensesView({
                           )}
                         </td>
                         <td className="py-3 px-3 text-[var(--pg-text-2)]">{exp.category}</td>
-                        <td className="py-3 px-3 text-[var(--pg-muted)]">{exp.paymentMethod}</td>
+                        <td className="py-3 px-3 text-[var(--pg-muted)]">
+                          <div>{exp.paymentMethod}</div>
+                          <div className="text-[10px]">
+                            {exp.paidBy || 'Store'}
+                            {exp.actorName ? ` · Logged: ${exp.actorName}` : ''}
+                          </div>
+                        </td>
                         <td className="py-3 px-3 text-right font-mono font-semibold text-[var(--pg-warn)] tabular-nums">
                           {formatINR(exp.amount)}
                         </td>
-                        {userRole === 'admin' && (
-                          <td className="py-3 px-4 text-right">
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditExpenseModal(exp)}
+                              aria-label={`Edit expense ${exp.title}`}
+                              className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border)] text-[var(--pg-text-2)] hover:text-[var(--pg-text)]"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
                             <button
                               type="button"
                               onClick={() => handleDeleteExpense(exp.id)}
@@ -393,8 +478,8 @@ export function ExpensesView({
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
-                          </td>
-                        )}
+                          </div>
+                        </td>
                       </tr>
                     ))
                   )}
@@ -414,16 +499,14 @@ export function ExpensesView({
                   <th className="py-3 px-3 font-medium">Partner</th>
                   <th className="py-3 px-3 font-medium">Type</th>
                   <th className="py-3 px-3 font-medium text-right">Amount</th>
-                  {userRole === 'admin' && (
-                    <th className="py-3 px-4 font-medium text-right">Action</th>
-                  )}
+                  <th className="py-3 px-4 font-medium text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--pg-border)]">
                 {(subTab === 'capital' ? workingCapitalRows : setupRows).length === 0 ? (
                   <tr>
                     <td
-                      colSpan={userRole === 'admin' ? 6 : 5}
+                      colSpan={6}
                       className="py-12 text-center text-[var(--pg-muted)]"
                     >
                       No records in this section yet.
@@ -461,8 +544,16 @@ export function ExpensesView({
                         {cap.entryType === 'withdrawal' ? '-' : ''}
                         {formatINR(cap.amount)}
                       </td>
-                      {userRole === 'admin' && (
-                        <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditCapitalModal(cap)}
+                            aria-label={`Edit capital entry ${cap.title}`}
+                            className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border)] text-[var(--pg-text-2)] hover:text-[var(--pg-text)]"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteCapital(cap.id)}
@@ -471,8 +562,8 @@ export function ExpensesView({
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
-                        </td>
-                      )}
+                        </div>
+                      </td>
                     </tr>
                   ))
                 )}
@@ -482,25 +573,28 @@ export function ExpensesView({
         </div>
       )}
 
-      {/* Add Expense Modal */}
+      {/* Add / Edit Expense Modal */}
       {showAdd && (
         <div
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Record Expense"
+          aria-label={editingExpense ? 'Edit Expense' : 'Record Expense'}
         >
           <form
-            onSubmit={handleCreateExpense}
+            onSubmit={handleSaveExpense}
             className="w-full max-w-md bg-[var(--pg-surface)] border border-[var(--pg-border)] rounded-xl p-6 space-y-3.5 text-xs shadow-xl"
           >
             <div className="flex items-center justify-between pb-2 border-b border-[var(--pg-border)]">
               <h2 className="font-display text-base font-semibold text-[var(--pg-text)]">
-                Record Store Expense
+                {editingExpense ? 'Edit Store Expense' : 'Record Store Expense'}
               </h2>
               <button
                 type="button"
-                onClick={() => setShowAdd(false)}
+                onClick={() => {
+                  setShowAdd(false);
+                  setEditingExpense(null);
+                }}
                 aria-label="Close expense modal"
               >
                 <X className="w-4 h-4 text-[var(--pg-muted)] hover:text-[var(--pg-text)]" />
@@ -586,6 +680,24 @@ export function ExpensesView({
               </div>
             </div>
             <div>
+              <label htmlFor="ex-paid-by" className="block text-[var(--pg-text-2)] mb-1">
+                Paid By Partner / Store
+              </label>
+              <select
+                id="ex-paid-by"
+                value={paidBy}
+                onChange={(e) => setPaidBy(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text)]"
+              >
+                <option value="Store">Store Counter / Bank</option>
+                {PARTNER_ACTORS.map((actor) => (
+                  <option key={actor} value={actor}>
+                    {actor}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
               <label htmlFor="ex-notes" className="block text-[var(--pg-text-2)] mb-1">
                 Notes
               </label>
@@ -599,7 +711,10 @@ export function ExpensesView({
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setShowAdd(false)}
+                onClick={() => {
+                  setShowAdd(false);
+                  setEditingExpense(null);
+                }}
                 className="px-4 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text-2)]"
               >
                 Cancel
@@ -609,32 +724,35 @@ export function ExpensesView({
                 disabled={saving}
                 className="px-4 py-2 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] text-[var(--pg-accent-fg)] font-semibold"
               >
-                {saving ? 'Saving...' : 'Save Expense'}
+                {saving ? 'Saving...' : editingExpense ? 'Save Changes' : 'Save Expense'}
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* Add Capital / Partner Entry Modal */}
+      {/* Add / Edit Capital / Partner Entry Modal */}
       {showCapitalModal && (
         <div
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Add Capital Entry"
+          aria-label={editingCapital ? 'Edit Capital Entry' : 'Add Capital Entry'}
         >
           <form
-            onSubmit={handleCreateCapital}
+            onSubmit={handleSaveCapital}
             className="w-full max-w-md bg-[var(--pg-surface)] border border-[var(--pg-border)] rounded-xl p-6 space-y-3.5 text-xs shadow-xl"
           >
             <div className="flex items-center justify-between pb-2 border-b border-[var(--pg-border)]">
               <h2 className="font-display text-base font-semibold text-[var(--pg-text)]">
-                Add Partner Capital / Cash-In
+                {editingCapital ? 'Edit Capital / Setup Entry' : 'Add Partner Capital / Cash-In'}
               </h2>
               <button
                 type="button"
-                onClick={() => setShowCapitalModal(false)}
+                onClick={() => {
+                  setShowCapitalModal(false);
+                  setEditingCapital(null);
+                }}
                 aria-label="Close capital modal"
               >
                 <X className="w-4 h-4 text-[var(--pg-muted)] hover:text-[var(--pg-text)]" />
@@ -730,7 +848,10 @@ export function ExpensesView({
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setShowCapitalModal(false)}
+                onClick={() => {
+                  setShowCapitalModal(false);
+                  setEditingCapital(null);
+                }}
                 className="px-4 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text-2)]"
               >
                 Cancel
@@ -740,7 +861,7 @@ export function ExpensesView({
                 disabled={savingCap}
                 className="px-4 py-2 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] text-[var(--pg-accent-fg)] font-semibold"
               >
-                {savingCap ? 'Saving...' : 'Save Entry'}
+                {savingCap ? 'Saving...' : editingCapital ? 'Save Changes' : 'Save Entry'}
               </button>
             </div>
           </form>

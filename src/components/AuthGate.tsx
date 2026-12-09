@@ -134,12 +134,6 @@ export function AuthGate({
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span>Contact No.</span>
-              <span className="font-mono text-[var(--pg-accent-text)] font-semibold">
-                {STORE_INFO.contactNumber}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
               <span>Tax Billing</span>
               <span className="text-[var(--pg-text)] font-medium">
                 CGST / SGST &amp; IGST

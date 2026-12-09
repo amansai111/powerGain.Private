@@ -2,18 +2,26 @@ import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   CheckCircle2,
   Download,
+  Edit3,
   Eye,
   FileSpreadsheet,
   IndianRupee,
+  MessageCircle,
   Plus,
   Search,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
-import type { Customer, CustomerPayment, Invoice, UserRole } from '../types/store';
+import type {
+  Customer,
+  CustomerPayment,
+  CustomerType,
+  Invoice,
+  UserRole,
+} from '../types/store';
 import { apiFetch } from '../utils/api';
-import { formatINR } from '../utils/billingMath';
+import { buildWhatsAppUdhaarReminder, formatINR } from '../utils/billingMath';
 import {
   downloadCustomerImportTemplate,
   parseCustomerExcelRows,
@@ -27,19 +35,25 @@ interface CustomersViewProps {
   userRole?: UserRole;
   onRefresh: () => void;
   onInspectInvoice: (invoiceId: number) => void;
+  onEditInvoice?: (invoiceId: number) => void;
 }
 
 export function CustomersView({
   customers,
-  userRole,
+  userRole: _userRole,
   onRefresh,
   onInspectInvoice,
+  onEditInvoice,
 }: CustomersViewProps) {
   const [search, setSearch] = useState('');
+  const [udhaarOnly, setUdhaarOnly] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
+  const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
   const [address, setAddress] = useState('');
+  const [customerType, setCustomerType] = useState<CustomerType>('Retail');
+  const [outstandingBalanceInput, setOutstandingBalanceInput] = useState('0');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -72,16 +86,56 @@ export function CustomersView({
   const [confirmDeleteCustId, setConfirmDeleteCustId] = useState<number | null>(null);
   const [deletingCustId, setDeletingCustId] = useState<number | null>(null);
 
+  const udhaarStats = useMemo(() => {
+    let count = 0;
+    let total = 0;
+    for (const c of customers) {
+      const due = parseFloat(c.outstandingBalance) || 0;
+      if (due > 0) {
+        count += 1;
+        total += due;
+      }
+    }
+    return { count, total };
+  }, [customers]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return customers;
-    return customers.filter(
-      (c) =>
+    return customers.filter((c) => {
+      if (udhaarOnly && (parseFloat(c.outstandingBalance) || 0) <= 0) return false;
+      if (!q) return true;
+      return (
         c.name.toLowerCase().includes(q) ||
         c.mobile.toLowerCase().includes(q) ||
         c.address.toLowerCase().includes(q)
-    );
-  }, [customers, search]);
+      );
+    });
+  }, [customers, search, udhaarOnly]);
+
+  function handleSendWhatsAppReminder(c: Customer) {
+    const text = buildWhatsAppUdhaarReminder({
+      customerName: c.name,
+      outstandingBalance: c.outstandingBalance,
+    });
+    const cleanPhone = c.mobile.replace(/\D/g, '');
+    const phonePrefix =
+      cleanPhone.length === 10
+        ? `91${cleanPhone}`
+        : cleanPhone.length >= 11
+          ? cleanPhone
+          : '';
+    const waUrl = phonePrefix
+      ? `https://wa.me/${phonePrefix}?text=${encodeURIComponent(text)}`
+      : `https://wa.me/?text=${encodeURIComponent(text)}`;
+
+    const a = document.createElement('a');
+    a.href = waUrl;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
 
   function openImportModal() {
     setImportFileName('');
@@ -150,22 +204,61 @@ export function CustomersView({
     }
   }
 
-  async function handleCreateCustomer(e: FormEvent) {
+  function openAddCustomerModal() {
+    setEditingCustomer(null);
+    setName('');
+    setMobile('');
+    setAddress('');
+    setCustomerType('Retail');
+    setOutstandingBalanceInput('0');
+    setShowAdd(true);
+  }
+
+  function openEditCustomerModal(c: Customer) {
+    setEditingCustomer(c);
+    setName(c.name);
+    setMobile(c.mobile);
+    setAddress(c.address || '');
+    setCustomerType(c.customerType === 'Gym Trainer' ? 'Gym Trainer' : 'Retail');
+    setOutstandingBalanceInput(String(Number(c.outstandingBalance || 0)));
+    setShowAdd(true);
+  }
+
+  async function handleSaveCustomer(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
     setError(null);
     try {
-      await apiFetch('/api/customers', {
-        method: 'POST',
-        body: JSON.stringify({ name, mobile, address }),
-      });
+      if (editingCustomer) {
+        const updated = await apiFetch<Customer>(`/api/customers/${editingCustomer.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            name,
+            mobile,
+            address,
+            customerType,
+            outstandingBalance: Number(outstandingBalanceInput) || 0,
+          }),
+        });
+        if (ledgerData?.customer.id === editingCustomer.id) {
+          setLedgerData((prev) => (prev ? { ...prev, customer: updated } : null));
+        }
+      } else {
+        await apiFetch('/api/customers', {
+          method: 'POST',
+          body: JSON.stringify({ name, mobile, address, customerType }),
+        });
+      }
       setShowAdd(false);
+      setEditingCustomer(null);
       setName('');
       setMobile('');
       setAddress('');
+      setCustomerType('Retail');
+      setOutstandingBalanceInput('0');
       onRefresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to add customer.');
+      setError(err instanceof Error ? err.message : 'Failed to save customer.');
     } finally {
       setSaving(false);
     }
@@ -267,7 +360,7 @@ export function CustomersView({
           </button>
           <button
             type="button"
-            onClick={() => setShowAdd(true)}
+            onClick={openAddCustomerModal}
             className="px-4 py-2.5 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] text-[var(--pg-accent-fg)] text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
@@ -288,8 +381,8 @@ export function CustomersView({
         </div>
       )}
 
-      <div className="p-4 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)]">
-        <div className="relative max-w-md">
+      <div className="p-4 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)] flex flex-wrap items-center justify-between gap-3">
+        <div className="relative flex-1 min-w-[220px] max-w-md">
           <Search className="w-4 h-4 text-[var(--pg-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -299,6 +392,31 @@ export function CustomersView({
             placeholder="Search by customer name, mobile, or area..."
             className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-xs sm:text-sm text-[var(--pg-text)] placeholder:text-[var(--pg-muted)] focus:outline-none focus:border-[var(--pg-accent)]"
           />
+        </div>
+
+        <div className="flex items-center gap-1 p-1 bg-[var(--pg-surface-alt)] rounded-lg border border-[var(--pg-border)]">
+          <button
+            type="button"
+            onClick={() => setUdhaarOnly(false)}
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+              !udhaarOnly
+                ? 'bg-[var(--pg-accent)] text-[var(--pg-accent-fg)] font-semibold'
+                : 'text-[var(--pg-muted)] hover:text-[var(--pg-text)]'
+            }`}
+          >
+            All Customers ({customers.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setUdhaarOnly(true)}
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+              udhaarOnly
+                ? 'bg-[var(--pg-accent)] text-[var(--pg-accent-fg)] font-semibold'
+                : 'text-[var(--pg-muted)] hover:text-[var(--pg-text)]'
+            }`}
+          >
+            Pending Udhaar ({udhaarStats.count} · {formatINR(udhaarStats.total)})
+          </button>
         </div>
       </div>
 
@@ -312,7 +430,7 @@ export function CustomersView({
                 <th className="py-3 px-3 font-medium">Address</th>
                 <th className="py-3 px-3 font-medium text-right">Total Purchases</th>
                 <th className="py-3 px-3 font-medium text-right">Outstanding</th>
-                <th className="py-3 px-4 font-medium text-right">History</th>
+                <th className="py-3 px-4 font-medium text-right">History &amp; Reminder</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--pg-border)]">
@@ -327,7 +445,16 @@ export function CustomersView({
                   const due = parseFloat(c.outstandingBalance);
                   return (
                     <tr key={c.id} className="hover:bg-[var(--pg-hover)] transition-colors">
-                      <td className="py-3 px-4 font-medium text-[var(--pg-text)]">{c.name}</td>
+                      <td className="py-3 px-4 font-medium text-[var(--pg-text)]">
+                        <div>
+                          {c.name}
+                          {c.customerType === 'Gym Trainer' && (
+                            <span className="ml-2 px-1.5 py-0.5 rounded bg-[var(--pg-accent-soft)] text-[var(--pg-accent-text)] text-[10px] font-medium">
+                              Gym Trainer
+                            </span>
+                          )}
+                        </div>
+                      </td>
                       <td className="py-3 px-3 font-mono text-[var(--pg-text-2)]">{c.mobile}</td>
                       <td className="py-3 px-3 text-[var(--pg-muted)]">{c.address || 'Guwahati'}</td>
                       <td className="py-3 px-3 text-right font-mono text-[var(--pg-text)] tabular-nums">
@@ -342,6 +469,17 @@ export function CustomersView({
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end gap-2">
+                          {due > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => handleSendWhatsAppReminder(c)}
+                              aria-label={`Send WhatsApp Udhaar reminder to ${c.name}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--pg-accent-soft)] hover:opacity-90 border border-[var(--pg-accent)]/40 text-xs font-medium text-[var(--pg-accent-text)]"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" />
+                              Remind
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => openLedger(c.id)}
@@ -351,35 +489,42 @@ export function CustomersView({
                             <Eye className="w-3.5 h-3.5" />
                             Ledger
                           </button>
-                          {userRole === 'admin' &&
-                            (confirmDeleteCustId === c.id ? (
-                              <div className="inline-flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  disabled={deletingCustId === c.id}
-                                  onClick={() => handleDeleteCustomer(c.id)}
-                                  className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
-                                >
-                                  {deletingCustId === c.id ? '...' : 'Confirm'}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmDeleteCustId(null)}
-                                  className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
-                                >
-                                  No
-                                </button>
-                              </div>
-                            ) : (
+                          <button
+                            type="button"
+                            onClick={() => openEditCustomerModal(c)}
+                            aria-label={`Edit customer ${c.name}`}
+                            className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border)] text-[var(--pg-text-2)] hover:text-[var(--pg-text)]"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          {confirmDeleteCustId === c.id ? (
+                            <div className="inline-flex items-center gap-1">
                               <button
                                 type="button"
-                                onClick={() => setConfirmDeleteCustId(c.id)}
-                                aria-label={`Delete customer ${c.name}`}
-                                className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-[var(--pg-muted)] hover:text-[var(--pg-danger)]"
+                                disabled={deletingCustId === c.id}
+                                onClick={() => handleDeleteCustomer(c.id)}
+                                className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                {deletingCustId === c.id ? '...' : 'Confirm'}
                               </button>
-                            ))}
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteCustId(null)}
+                                className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
+                              >
+                                No
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteCustId(c.id)}
+                              aria-label={`Delete customer ${c.name}`}
+                              className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-[var(--pg-muted)] hover:text-[var(--pg-danger)]"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -573,26 +718,29 @@ export function CustomersView({
         </div>
       )}
 
-      {/* Add Customer Modal */}
+      {/* Add / Edit Customer Modal */}
       {showAdd && (
         <div
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Add Customer"
+          aria-label={editingCustomer ? 'Edit Customer' : 'Add Customer'}
         >
           <form
-            onSubmit={handleCreateCustomer}
+            onSubmit={handleSaveCustomer}
             className="w-full max-w-md bg-[var(--pg-surface)] border border-[var(--pg-border)] rounded-xl p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between pb-2 border-b border-[var(--pg-border)]">
               <h2 className="font-display text-base font-semibold text-[var(--pg-text)]">
-                Add New Customer
+                {editingCustomer ? 'Edit Customer' : 'Add New Customer'}
               </h2>
               <button
                 type="button"
-                onClick={() => setShowAdd(false)}
-                aria-label="Close add customer modal"
+                onClick={() => {
+                  setShowAdd(false);
+                  setEditingCustomer(null);
+                }}
+                aria-label="Close customer modal"
                 className="text-[var(--pg-muted)] hover:text-[var(--pg-text)]"
               >
                 <X className="w-4 h-4" />
@@ -622,6 +770,39 @@ export function CustomersView({
                 className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-sm text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
               />
             </div>
+            <div className={editingCustomer ? 'grid grid-cols-2 gap-3' : ''}>
+              <div>
+                <label htmlFor="c-type" className="block text-xs text-[var(--pg-text-2)] mb-1">
+                  Customer Category
+                </label>
+                <select
+                  id="c-type"
+                  value={customerType}
+                  onChange={(e) => setCustomerType(e.target.value as CustomerType)}
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-sm text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
+                >
+                  <option value="Retail">Retail Customer</option>
+                  <option value="Gym Trainer">Gym Trainer</option>
+                </select>
+              </div>
+              {editingCustomer && (
+                <div>
+                  <label htmlFor="c-due" className="block text-xs text-[var(--pg-text-2)] mb-1">
+                    Outstanding Due (₹)
+                  </label>
+                  <input
+                    id="c-due"
+                    type="number"
+                    step="0.01"
+                    min={0}
+                    required
+                    value={outstandingBalanceInput}
+                    onChange={(e) => setOutstandingBalanceInput(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-sm text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
+                  />
+                </div>
+              )}
+            </div>
             <div>
               <label htmlFor="c-address" className="block text-xs text-[var(--pg-text-2)] mb-1">
                 Address
@@ -637,7 +818,10 @@ export function CustomersView({
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setShowAdd(false)}
+                onClick={() => {
+                  setShowAdd(false);
+                  setEditingCustomer(null);
+                }}
                 className="px-4 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-xs text-[var(--pg-text-2)]"
               >
                 Cancel
@@ -647,7 +831,11 @@ export function CustomersView({
                 disabled={saving}
                 className="px-4 py-2 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] text-[var(--pg-accent-fg)] text-xs font-semibold"
               >
-                {saving ? 'Saving...' : 'Save Customer'}
+                {saving
+                  ? 'Saving...'
+                  : editingCustomer
+                    ? 'Save Changes'
+                    : 'Save Customer'}
               </button>
             </div>
           </form>
@@ -769,9 +957,7 @@ export function CustomersView({
                         <th className="py-2 px-3">Mode</th>
                         <th className="py-2 px-3 text-right">Total</th>
                         <th className="py-2 px-3 text-right">Due</th>
-                        {userRole === 'admin' && (
-                          <th className="py-2 px-3 text-right">Action</th>
-                        )}
+                        <th className="py-2 px-3 text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--pg-border)] font-mono tabular-nums">
@@ -798,27 +984,41 @@ export function CustomersView({
                           <td className="py-2 px-3 text-right text-[var(--pg-warn)]">
                             {formatINR(inv.balanceDue)}
                           </td>
-                          {userRole === 'admin' && (
-                            <td className="py-2 px-3 text-right font-sans whitespace-nowrap">
-                              {confirmDeleteInvId === inv.id ? (
-                                <div className="inline-flex items-center gap-1">
+                          <td className="py-2 px-3 text-right font-sans whitespace-nowrap">
+                            {confirmDeleteInvId === inv.id ? (
+                              <div className="inline-flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  disabled={deletingInvId === inv.id}
+                                  onClick={() => handleDeleteLedgerInvoice(inv.id)}
+                                  className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
+                                >
+                                  {deletingInvId === inv.id ? '...' : 'Confirm'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteInvId(null)}
+                                  className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
+                                >
+                                  No
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="inline-flex items-center gap-1.5">
+                                {onEditInvoice && (
                                   <button
                                     type="button"
-                                    disabled={deletingInvId === inv.id}
-                                    onClick={() => handleDeleteLedgerInvoice(inv.id)}
-                                    className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
+                                    onClick={() => {
+                                      setLedgerData(null);
+                                      onEditInvoice(inv.id);
+                                    }}
+                                    aria-label={`Edit invoice ${inv.invoiceNumber}`}
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-text-2)] font-medium"
                                   >
-                                    {deletingInvId === inv.id ? '...' : 'Confirm'}
+                                    <Edit3 className="w-3 h-3" />
+                                    Edit
                                   </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteInvId(null)}
-                                    className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
-                                  >
-                                    No
-                                  </button>
-                                </div>
-                              ) : (
+                                )}
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteInvId(inv.id)}
@@ -828,9 +1028,9 @@ export function CustomersView({
                                   <Trash2 className="w-3 h-3" />
                                   Delete
                                 </button>
-                              )}
-                            </td>
-                          )}
+                              </div>
+                            )}
+                          </td>
                         </tr>
                       ))}
                     </tbody>

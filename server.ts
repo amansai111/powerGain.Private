@@ -13,6 +13,7 @@ import {
   createCapitalEntry,
   createCustomer,
   createExpense,
+  createPartnerTransfer,
   createPosInvoice,
   createProduct,
   createPurchase,
@@ -21,6 +22,7 @@ import {
   deleteCustomer,
   deleteExpense,
   deleteInvoice,
+  deletePartnerTransfer,
   deleteProduct,
   deletePurchase,
   deleteSupplier,
@@ -29,6 +31,7 @@ import {
   getCustomerLedger,
   getDashboardData,
   getInvoiceById,
+  getPartnerLedgerSummary,
   listCapitalEntries,
   listCustomers,
   listExpenses,
@@ -39,8 +42,14 @@ import {
   recordCustomerPayment,
   recordSupplierPayment,
   restoreFullBackup,
+  updateCapitalEntry,
   updateCustomer,
+  updateExpense,
+  updateInvoice,
+  updatePartnerTransfer,
   updateProduct,
+  updatePurchase,
+  updateSupplier,
 } from './src/db/repository.ts';
 import {
   type AuthRequest,
@@ -66,6 +75,17 @@ function handleError(res: Response, err: unknown, fallbackMessage: string) {
   }
   const message = err instanceof Error ? err.message : fallbackMessage;
   return res.status(500).json({ error: message || fallbackMessage });
+}
+
+const VALID_ACTORS = new Set(['Aman Sai', 'Bicky', 'Dharmendra', 'Abhinash']);
+
+function getActorName(req: AuthRequest): string {
+  const raw = req.headers['x-store-actor'];
+  const actor = Array.isArray(raw) ? raw[0] : raw;
+  if (typeof actor === 'string' && VALID_ACTORS.has(actor.trim())) {
+    return actor.trim();
+  }
+  return req.authUser?.name || 'Aman Sai';
 }
 
 // ==========================================
@@ -500,7 +520,6 @@ app.put('/api/products/:id', requireAuth, async (req: AuthRequest, res: Response
 app.delete(
   '/api/products/:id',
   requireAuth,
-  requireAdmin,
   async (req: AuthRequest, res: Response) => {
     try {
       const id = Number(req.params.id);
@@ -530,7 +549,7 @@ app.get('/api/customers', requireAuth, async (req: AuthRequest, res: Response) =
 
 app.post('/api/customers', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
-    const { name, mobile, address } = req.body || {};
+    const { name, mobile, address, customerType } = req.body || {};
     if (!name || !mobile) {
       return res.status(400).json({ error: 'Customer name and mobile number are required.' });
     }
@@ -538,6 +557,7 @@ app.post('/api/customers', requireAuth, async (req: AuthRequest, res: Response) 
       name: String(name),
       mobile: String(mobile),
       address: address ? String(address) : '',
+      customerType: customerType ? String(customerType) : 'Retail',
     });
     res.status(201).json(created);
   } catch (err) {
@@ -578,11 +598,16 @@ app.put('/api/customers/:id', requireAuth, async (req: AuthRequest, res: Respons
     if (!Number.isInteger(id) || id <= 0) {
       return res.status(400).json({ error: 'Invalid customer ID.' });
     }
-    const { name, mobile, address } = req.body || {};
+    const { name, mobile, address, customerType, outstandingBalance } = req.body || {};
     const updated = await updateCustomer(id, {
       name: name !== undefined ? String(name) : undefined,
       mobile: mobile !== undefined ? String(mobile) : undefined,
       address: address !== undefined ? String(address) : undefined,
+      customerType: customerType !== undefined ? String(customerType) : undefined,
+      outstandingBalance:
+        outstandingBalance !== undefined && outstandingBalance !== ''
+          ? Number(outstandingBalance)
+          : undefined,
     });
     res.json(updated);
   } catch (err) {
@@ -593,7 +618,6 @@ app.put('/api/customers/:id', requireAuth, async (req: AuthRequest, res: Respons
 app.delete(
   '/api/customers/:id',
   requireAuth,
-  requireAdmin,
   async (req: AuthRequest, res: Response) => {
     try {
       const id = Number(req.params.id);
@@ -675,22 +699,37 @@ app.post('/api/invoices', requireAuth, async (req: AuthRequest, res: Response) =
       customerName: String(b.customerName || 'Walk-in Customer'),
       customerMobile: b.customerMobile ? String(b.customerMobile) : '',
       customerAddress: b.customerAddress ? String(b.customerAddress) : '',
+      customerType: b.customerType ? String(b.customerType) : 'Retail',
       gstType: b.gstType === 'IGST' ? 'IGST' : 'CGST_SGST',
+      nonGst: Boolean(b.nonGst),
       discountInput: Number(b.discountInput ?? 0),
       discountMode: b.discountMode === 'flat' ? 'flat' : 'percent',
+      applyRoundOff: Boolean(b.applyRoundOff),
       paymentMethod: String(b.paymentMethod || 'Cash'),
       paidAmount: b.paidAmount !== undefined ? Number(b.paidAmount) : undefined,
+      splitCashAmount:
+        b.splitCashAmount !== undefined ? Number(b.splitCashAmount) : undefined,
+      splitUpiAmount:
+        b.splitUpiAmount !== undefined ? Number(b.splitUpiAmount) : undefined,
+      invoiceDate: typeof b.invoiceDate === 'string' ? b.invoiceDate : undefined,
       items: b.items.map(
-        (it: { productId: number; quantity: number; unitPrice?: number }) => ({
+        (it: {
+          productId: number;
+          quantity: number;
+          unitPrice?: number;
+          itemTag?: 'normal' | 'foc' | 'return' | 'damage';
+        }) => ({
           productId: Number(it.productId),
           quantity: Number(it.quantity),
           unitPrice:
             it.unitPrice !== undefined && it.unitPrice !== null
               ? Number(it.unitPrice)
               : undefined,
+          itemTag: it.itemTag,
         })
       ),
       createdByUid: req.authUser?.uid || 'unknown',
+      actorName: getActorName(req),
     });
     res.status(201).json(created);
   } catch (err) {
@@ -698,10 +737,64 @@ app.post('/api/invoices', requireAuth, async (req: AuthRequest, res: Response) =
   }
 });
 
+app.put('/api/invoices/:id', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid invoice ID.' });
+    }
+    const b = req.body || {};
+    if (!Array.isArray(b.items) || b.items.length === 0) {
+      return res.status(400).json({ error: 'Invoice must contain at least one item.' });
+    }
+    const updated = await updateInvoice(id, {
+      customerId: b.customerId !== undefined ? (b.customerId ? Number(b.customerId) : null) : undefined,
+      customerName: b.customerName !== undefined ? String(b.customerName) : undefined,
+      customerMobile: b.customerMobile !== undefined ? String(b.customerMobile) : undefined,
+      customerAddress: b.customerAddress !== undefined ? String(b.customerAddress) : undefined,
+      customerType: b.customerType !== undefined ? String(b.customerType) : undefined,
+      gstType: b.gstType === 'IGST' ? 'IGST' : b.gstType === 'CGST_SGST' ? 'CGST_SGST' : undefined,
+      nonGst: b.nonGst !== undefined ? Boolean(b.nonGst) : undefined,
+      discountInput: b.discountInput !== undefined ? Number(b.discountInput) : undefined,
+      discountMode: b.discountMode === 'percent' ? 'percent' : 'flat',
+      applyRoundOff: b.applyRoundOff !== undefined ? Boolean(b.applyRoundOff) : undefined,
+      paymentMethod: b.paymentMethod !== undefined ? String(b.paymentMethod) : undefined,
+      paidAmount: b.paidAmount !== undefined ? Number(b.paidAmount) : undefined,
+      splitCashAmount: b.splitCashAmount !== undefined ? Number(b.splitCashAmount) : undefined,
+      splitUpiAmount: b.splitUpiAmount !== undefined ? Number(b.splitUpiAmount) : undefined,
+      invoiceDate: b.invoiceDate !== undefined ? String(b.invoiceDate) : undefined,
+      actorName: getActorName(req),
+      items: b.items.map(
+        (it: {
+          productId: number;
+          quantity: number;
+          unitPrice?: number;
+          purchasePrice?: number;
+          itemTag?: 'normal' | 'foc' | 'return' | 'damage';
+        }) => ({
+          productId: Number(it.productId),
+          quantity: Number(it.quantity),
+          unitPrice:
+            it.unitPrice !== undefined && it.unitPrice !== null
+              ? Number(it.unitPrice)
+              : undefined,
+          purchasePrice:
+            it.purchasePrice !== undefined && it.purchasePrice !== null
+              ? Number(it.purchasePrice)
+              : undefined,
+          itemTag: it.itemTag,
+        })
+      ),
+    });
+    res.json(updated);
+  } catch (err) {
+    handleError(res, err, 'Failed to update invoice.');
+  }
+});
+
 app.delete(
   '/api/invoices/:id',
   requireAuth,
-  requireAdmin,
   async (req: AuthRequest, res: Response) => {
     try {
       const id = Number(req.params.id);
@@ -748,6 +841,27 @@ app.post('/api/suppliers', requireAuth, async (req: AuthRequest, res: Response) 
   }
 });
 
+app.put('/api/suppliers/:id', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid supplier ID.' });
+    }
+    const b = req.body || {};
+    const updated = await updateSupplier(id, {
+      name: b.name !== undefined ? String(b.name) : undefined,
+      contactPerson: b.contactPerson !== undefined ? String(b.contactPerson) : undefined,
+      mobile: b.mobile !== undefined ? String(b.mobile) : undefined,
+      email: b.email !== undefined ? String(b.email) : undefined,
+      gstin: b.gstin !== undefined ? String(b.gstin) : undefined,
+      address: b.address !== undefined ? String(b.address) : undefined,
+    });
+    res.json(updated);
+  } catch (err) {
+    handleError(res, err, 'Failed to update supplier.');
+  }
+});
+
 app.post('/api/suppliers/:id/payments', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const id = Number(req.params.id);
@@ -784,6 +898,8 @@ app.post('/api/purchases', requireAuth, async (req: AuthRequest, res: Response) 
         .status(400)
         .json({ error: 'Supplier and at least one purchase item are required.' });
     }
+    const entryType =
+      b.entryType === 'opening' || b.entryType === 'free' ? b.entryType : 'paid';
     const created = await createPurchase({
       supplierId: Number(b.supplierId),
       supplierInvoiceNo: b.supplierInvoiceNo ? String(b.supplierInvoiceNo) : '',
@@ -791,7 +907,9 @@ app.post('/api/purchases', requireAuth, async (req: AuthRequest, res: Response) 
         ? String(b.purchaseDate)
         : new Date().toISOString().slice(0, 10),
       paidAmount: Number(b.paidAmount ?? 0),
+      entryType,
       notes: b.notes ? String(b.notes) : '',
+      actorName: getActorName(req),
       items: b.items.map(
         (it: {
           productId: number;
@@ -814,10 +932,55 @@ app.post('/api/purchases', requireAuth, async (req: AuthRequest, res: Response) 
   }
 });
 
+app.put('/api/purchases/:id', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid purchase ID.' });
+    }
+    const b = req.body || {};
+    if (!b.supplierId || !Array.isArray(b.items) || b.items.length === 0) {
+      return res
+        .status(400)
+        .json({ error: 'Supplier and at least one purchase item are required.' });
+    }
+    const entryType =
+      b.entryType === 'opening' || b.entryType === 'free' ? b.entryType : 'paid';
+    const updated = await updatePurchase(id, {
+      supplierId: Number(b.supplierId),
+      supplierInvoiceNo: b.supplierInvoiceNo ? String(b.supplierInvoiceNo) : '',
+      purchaseDate: b.purchaseDate
+        ? String(b.purchaseDate)
+        : new Date().toISOString().slice(0, 10),
+      paidAmount: Number(b.paidAmount ?? 0),
+      entryType,
+      notes: b.notes ? String(b.notes) : '',
+      actorName: getActorName(req),
+      items: b.items.map(
+        (it: {
+          productId: number;
+          quantity: number;
+          unitCost: number;
+          batchNumber?: string;
+          expiryDate?: string;
+        }) => ({
+          productId: Number(it.productId),
+          quantity: Number(it.quantity),
+          unitCost: Number(it.unitCost),
+          batchNumber: it.batchNumber ? String(it.batchNumber) : undefined,
+          expiryDate: it.expiryDate ? String(it.expiryDate) : undefined,
+        })
+      ),
+    });
+    res.json(updated);
+  } catch (err) {
+    handleError(res, err, 'Failed to update purchase.');
+  }
+});
+
 app.delete(
   '/api/suppliers/:id',
   requireAuth,
-  requireAdmin,
   async (req: AuthRequest, res: Response) => {
     try {
       const id = Number(req.params.id);
@@ -835,7 +998,6 @@ app.delete(
 app.delete(
   '/api/purchases/:id',
   requireAuth,
-  requireAdmin,
   async (req: AuthRequest, res: Response) => {
     try {
       const id = Number(req.params.id);
@@ -876,8 +1038,10 @@ app.post('/api/expenses', requireAuth, async (req: AuthRequest, res: Response) =
         ? String(b.expenseDate)
         : new Date().toISOString().slice(0, 10),
       paymentMethod: String(b.paymentMethod || 'Cash'),
+      paidBy: b.paidBy ? String(b.paidBy) : 'Store',
       notes: b.notes ? String(b.notes) : '',
       createdByUid: req.authUser?.uid || 'unknown',
+      actorName: getActorName(req),
     });
     res.status(201).json(created);
   } catch (err) {
@@ -885,10 +1049,32 @@ app.post('/api/expenses', requireAuth, async (req: AuthRequest, res: Response) =
   }
 });
 
+app.put('/api/expenses/:id', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid expense ID.' });
+    }
+    const b = req.body || {};
+    const updated = await updateExpense(id, {
+      title: b.title !== undefined ? String(b.title) : undefined,
+      category: b.category !== undefined ? String(b.category) : undefined,
+      amount: b.amount !== undefined ? Number(b.amount) : undefined,
+      expenseDate: b.expenseDate !== undefined ? String(b.expenseDate) : undefined,
+      paymentMethod: b.paymentMethod !== undefined ? String(b.paymentMethod) : undefined,
+      paidBy: b.paidBy !== undefined ? String(b.paidBy) : undefined,
+      notes: b.notes !== undefined ? String(b.notes) : undefined,
+      actorName: getActorName(req),
+    });
+    res.json(updated);
+  } catch (err) {
+    handleError(res, err, 'Failed to update expense.');
+  }
+});
+
 app.delete(
   '/api/expenses/:id',
   requireAuth,
-  requireAdmin,
   async (req: AuthRequest, res: Response) => {
     try {
       const id = Number(req.params.id);
@@ -903,7 +1089,7 @@ app.delete(
 );
 
 // ==========================================
-// CAPITAL & PARTNER CASH-IN
+// CAPITAL, PARTNERS & SETUP INVESTMENT
 // ==========================================
 
 app.get('/api/capital', requireAuth, async (_req: AuthRequest, res: Response) => {
@@ -930,6 +1116,7 @@ app.post('/api/capital', requireAuth, async (req: AuthRequest, res: Response) =>
         : new Date().toISOString().slice(0, 10),
       notes: b.notes ? String(b.notes) : '',
       createdByUid: req.authUser?.uid || 'unknown',
+      actorName: getActorName(req),
     });
     res.status(201).json(created);
   } catch (err) {
@@ -937,10 +1124,31 @@ app.post('/api/capital', requireAuth, async (req: AuthRequest, res: Response) =>
   }
 });
 
+app.put('/api/capital/:id', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid capital entry ID.' });
+    }
+    const b = req.body || {};
+    const updated = await updateCapitalEntry(id, {
+      title: b.title !== undefined ? String(b.title) : undefined,
+      partnerName: b.partnerName !== undefined ? String(b.partnerName) : undefined,
+      entryType: b.entryType !== undefined ? String(b.entryType) : undefined,
+      amount: b.amount !== undefined ? Number(b.amount) : undefined,
+      entryDate: b.entryDate !== undefined ? String(b.entryDate) : undefined,
+      notes: b.notes !== undefined ? String(b.notes) : undefined,
+      actorName: getActorName(req),
+    });
+    res.json(updated);
+  } catch (err) {
+    handleError(res, err, 'Failed to update capital entry.');
+  }
+});
+
 app.delete(
   '/api/capital/:id',
   requireAuth,
-  requireAdmin,
   async (req: AuthRequest, res: Response) => {
     try {
       const id = Number(req.params.id);
@@ -950,6 +1158,83 @@ app.delete(
       res.json({ deleted: await deleteCapitalEntry(id) });
     } catch (err) {
       handleError(res, err, 'Failed to delete capital entry.');
+    }
+  }
+);
+
+app.get('/api/partner-ledger', requireAuth, async (_req: AuthRequest, res: Response) => {
+  try {
+    res.json(await getPartnerLedgerSummary());
+  } catch (err) {
+    handleError(res, err, 'Failed to load partner capital ledger.');
+  }
+});
+
+app.post('/api/partner-transfers', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const b = req.body || {};
+    if (!b.fromPartner || !b.toPartner || !b.amount) {
+      return res.status(400).json({
+        error: 'From partner, to partner, and transfer amount are required.',
+      });
+    }
+    const created = await createPartnerTransfer({
+      fromPartner: String(b.fromPartner),
+      toPartner: String(b.toPartner),
+      amount: Number(b.amount),
+      transferDate: b.transferDate
+        ? String(b.transferDate)
+        : new Date().toISOString().slice(0, 10),
+      notes: b.notes ? String(b.notes) : '',
+      createdByUid: req.authUser?.uid || 'unknown',
+      actorName: getActorName(req),
+    });
+    res.status(201).json(created);
+  } catch (err) {
+    handleError(res, err, 'Failed to record partner transfer.');
+  }
+});
+
+app.put('/api/partner-transfers/:id', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid partner transfer ID.' });
+    }
+    const b = req.body || {};
+    if (!b.fromPartner || !b.toPartner || !b.amount) {
+      return res.status(400).json({
+        error: 'From partner, to partner, and transfer amount are required.',
+      });
+    }
+    const updated = await updatePartnerTransfer(id, {
+      fromPartner: String(b.fromPartner),
+      toPartner: String(b.toPartner),
+      amount: Number(b.amount),
+      transferDate: b.transferDate
+        ? String(b.transferDate)
+        : new Date().toISOString().slice(0, 10),
+      notes: b.notes ? String(b.notes) : '',
+      actorName: getActorName(req),
+    });
+    res.json(updated);
+  } catch (err) {
+    handleError(res, err, 'Failed to update partner transfer.');
+  }
+});
+
+app.delete(
+  '/api/partner-transfers/:id',
+  requireAuth,
+  async (req: AuthRequest, res: Response) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Invalid partner transfer ID.' });
+      }
+      res.json({ deleted: await deletePartnerTransfer(id) });
+    } catch (err) {
+      handleError(res, err, 'Failed to delete partner transfer.');
     }
   }
 );

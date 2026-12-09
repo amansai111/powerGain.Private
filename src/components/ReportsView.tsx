@@ -3,8 +3,10 @@ import {
   CheckCircle2,
   Database,
   Download,
+  Edit3,
   FileSpreadsheet,
   FileText,
+  Lock,
   Search,
   Shield,
   Trash2,
@@ -12,20 +14,48 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
-import type { AuthUser, Invoice, UserRole } from '../types/store';
-import { apiFetch, downloadAuthorizedFile } from '../utils/api';
+import type {
+  AuthUser,
+  Customer,
+  Expense,
+  Invoice,
+  PartnerLedgerSummary,
+  Product,
+  Purchase,
+  Supplier,
+  UserRole,
+} from '../types/store';
+import {
+  apiFetch,
+  downloadAuthorizedFile,
+  getPinLockConfig,
+  setPinLockConfig,
+} from '../utils/api';
 import {
   parseAndValidateBackup,
   type BackupRestoreResult,
 } from '../utils/backupValidation';
 import { formatINR } from '../utils/billingMath';
-import { downloadReportExcel, downloadReportPdf } from '../utils/exportUtils';
+import {
+  downloadMultiSheetWorkbook,
+  downloadReportExcel,
+  downloadReportPdf,
+  downloadSalesCsv,
+} from '../utils/exportUtils';
 
 interface ReportsViewProps {
   userRole: UserRole;
   invoices?: Invoice[];
+  products?: Product[];
+  customers?: Customer[];
+  purchases?: Purchase[];
+  expenses?: Expense[];
+  suppliers?: Supplier[];
+  partnerLedger?: PartnerLedgerSummary | null;
   onInspectInvoice?: (invoiceId: number) => void;
+  onEditInvoice?: (invoiceId: number) => void;
   onRefresh?: () => void;
+  onPinConfigChanged?: (enabled: boolean) => void;
 }
 
 const REPORT_TABS = [
@@ -46,8 +76,16 @@ type ReportKey = (typeof REPORT_TABS)[number]['key'];
 export function ReportsView({
   userRole,
   invoices = [],
+  products = [],
+  customers = [],
+  purchases = [],
+  expenses = [],
+  suppliers = [],
+  partnerLedger = null,
   onInspectInvoice,
+  onEditInvoice,
   onRefresh,
+  onPinConfigChanged,
 }: ReportsViewProps) {
   const [activeReport, setActiveReport] = useState<ReportKey>('daily');
   const [fromDate, setFromDate] = useState('');
@@ -61,6 +99,11 @@ export function ReportsView({
   const [restoringBackup, setRestoringBackup] = useState(false);
   const [restoreSuccess, setRestoreSuccess] = useState<string | null>(null);
   const restoreInputRef = useRef<HTMLInputElement | null>(null);
+
+  // PIN Lock Settings
+  const [pinEnabled, setPinEnabled] = useState(() => getPinLockConfig().enabled);
+  const [pinCode, setPinCode] = useState(() => getPinLockConfig().pin);
+  const [pinSavedMsg, setPinSavedMsg] = useState(false);
 
   // Admin: Staff & RBAC management
   const [storeUsers, setStoreUsers] = useState<AuthUser[]>([]);
@@ -237,6 +280,117 @@ export function ReportsView({
     );
   }
 
+  function handleFullWorkbookExport() {
+    downloadMultiSheetWorkbook(
+      `powergain-full-store-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      [
+        {
+          name: 'Inventory',
+          rows: products.map((p) => ({
+            Name: p.name,
+            Brand: p.brand,
+            Category: p.category,
+            MRP: Number(p.mrp) || 0,
+            PurchaseRate: Number(p.purchasePrice) || 0,
+            SellingPrice: Number(p.sellingPrice) || 0,
+            Purchased: p.totalPurchasedQty ?? p.quantity,
+            Sold: p.totalSoldQty ?? 0,
+            ClosingStock: p.quantity,
+            StockValue:
+              p.stockValue ?? p.quantity * (Number(p.purchasePrice) || 0),
+          })),
+        },
+        {
+          name: 'Sales Invoices',
+          rows: invoices.map((inv) => ({
+            InvoiceNumber: inv.invoiceNumber,
+            Date: new Date(inv.createdAt).toISOString().slice(0, 10),
+            Customer: inv.customerName,
+            CustomerType: inv.customerType || 'Retail',
+            Mobile: inv.customerMobile,
+            Mode: inv.paymentMethod,
+            Total: Number(inv.totalAmount) || 0,
+            Paid: Number(inv.paidAmount) || 0,
+            Due: Number(inv.balanceDue) || 0,
+            BilledBy: inv.actorName || inv.createdByUid || '',
+          })),
+        },
+        {
+          name: 'Purchases',
+          rows: purchases.map((po) => ({
+            PONumber: po.purchaseNumber,
+            Date: po.purchaseDate,
+            Supplier: po.supplierName,
+            EntryType: po.entryType || 'paid',
+            Total: Number(po.totalAmount) || 0,
+            Paid: Number(po.paidAmount) || 0,
+            Status: po.paymentStatus,
+            LoggedBy: po.actorName || '',
+          })),
+        },
+        {
+          name: 'Expenses',
+          rows: expenses.map((e) => ({
+            Date: e.expenseDate,
+            Title: e.title,
+            Category: e.category,
+            PaidBy: e.paidBy || 'Store',
+            Method: e.paymentMethod,
+            Amount: Number(e.amount) || 0,
+            LoggedBy: e.actorName || e.createdByUid || '',
+          })),
+        },
+        {
+          name: 'Customers Udhaar',
+          rows: customers.map((c) => ({
+            Name: c.name,
+            Type: c.customerType || 'Retail',
+            Mobile: c.mobile,
+            Address: c.address,
+            TotalPurchases: Number(c.totalPurchases) || 0,
+            OutstandingBalance: Number(c.outstandingBalance) || 0,
+          })),
+        },
+        {
+          name: 'Suppliers',
+          rows: suppliers.map((s) => ({
+            Name: s.name,
+            Mobile: s.mobile,
+            TotalPurchased: Number(s.totalPurchased) || 0,
+            TotalPaid: Number(s.totalPaid) || 0,
+            BalancePayable: Number(s.balancePayable) || 0,
+          })),
+        },
+        {
+          name: 'Partners Capital',
+          rows: (partnerLedger?.rows || []).map((r) => ({
+            Partner: r.partnerName,
+            Target: r.targetCapital,
+            SecurityShare: r.securityDepositShare,
+            SetupPaid: r.setupExpensesPaid,
+            CashMaterialPaid: r.cashMaterialPaid,
+            TransferNet: r.internalTransferNet,
+            NetContributed: r.netContributed,
+            PendingPayable: r.pendingPayable,
+          })),
+        },
+      ]
+    );
+  }
+
+  function handleSavePinSettings(e: FormEvent) {
+    e.preventDefault();
+    const cleanPin = pinCode.trim();
+    if (pinEnabled && cleanPin.length < 4) {
+      setError('PIN must be at least 4 digits to enable Screen Lock.');
+      return;
+    }
+    setPinLockConfig({ enabled: pinEnabled, pin: cleanPin || '1111' });
+    onPinConfigChanged?.(pinEnabled);
+    setPinSavedMsg(true);
+    setTimeout(() => setPinSavedMsg(false), 3000);
+  }
+
   async function handleBackupDownload() {
     try {
       await downloadAuthorizedFile(
@@ -349,6 +503,28 @@ export function ReportsView({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            disabled={invoices.length === 0}
+            onClick={() =>
+              downloadSalesCsv(
+                `powergain-sales-${new Date().toISOString().slice(0, 10)}.csv`,
+                invoices
+              )
+            }
+            className="px-3.5 py-2 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border-strong)] disabled:opacity-40 text-xs font-medium text-[var(--pg-text)] flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5 text-[var(--pg-accent-text)]" />
+            Sales CSV
+          </button>
+          <button
+            type="button"
+            onClick={handleFullWorkbookExport}
+            className="px-3.5 py-2 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border-strong)] text-xs font-medium text-[var(--pg-text)] flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[var(--pg-accent-text)]" />
+            Full Store Excel (.xlsx)
+          </button>
+          <button
+            type="button"
             disabled={activeExportCount === 0}
             onClick={handleExportPdf}
             className="px-3.5 py-2 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border-strong)] disabled:opacity-40 text-xs font-medium text-[var(--pg-text)] flex items-center gap-1.5 whitespace-nowrap"
@@ -363,7 +539,7 @@ export function ReportsView({
             className="px-3.5 py-2 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] disabled:opacity-40 text-xs font-semibold text-[var(--pg-accent-fg)] flex items-center gap-1.5 whitespace-nowrap"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
-            Export Excel (.xlsx)
+            Export Tab (.xlsx)
           </button>
         </div>
       </div>
@@ -467,12 +643,10 @@ export function ReportsView({
                     <th className="py-3 px-4 font-medium">Invoice #</th>
                     <th className="py-3 px-3 font-medium">Date</th>
                     <th className="py-3 px-3 font-medium">Customer &amp; Delivery</th>
-                    <th className="py-3 px-3 font-medium">Mode</th>
+                    <th className="py-3 px-3 font-medium">Mode / Billed By</th>
                     <th className="py-3 px-3 font-medium text-right">Total</th>
                     <th className="py-3 px-3 font-medium text-right">Due</th>
-                    {userRole === 'admin' && (
-                      <th className="py-3 px-4 font-medium text-right">Action</th>
-                    )}
+                    <th className="py-3 px-4 font-medium text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--pg-border)]">
@@ -506,7 +680,12 @@ export function ReportsView({
                         )}
                       </td>
                       <td className="py-2.5 px-3 text-[var(--pg-text-2)] whitespace-nowrap">
-                        {inv.paymentMethod}
+                        <div>{inv.paymentMethod}</div>
+                        {inv.actorName && (
+                          <div className="text-[10px] text-[var(--pg-muted)]">
+                            {inv.actorName}
+                          </div>
+                        )}
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono font-semibold text-[var(--pg-text)] tabular-nums whitespace-nowrap">
                         {formatINR(inv.totalAmount)}
@@ -514,27 +693,38 @@ export function ReportsView({
                       <td className="py-2.5 px-3 text-right font-mono text-[var(--pg-warn)] tabular-nums whitespace-nowrap">
                         {formatINR(inv.balanceDue)}
                       </td>
-                      {userRole === 'admin' && (
-                        <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                          {confirmDeleteId === inv.id ? (
-                            <div className="inline-flex items-center gap-1">
+                      <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                        {confirmDeleteId === inv.id ? (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={deletingInvoiceId === inv.id}
+                              onClick={() => handleDeleteInvoice(inv.id)}
+                              className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
+                            >
+                              {deletingInvoiceId === inv.id ? '...' : 'Confirm'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
+                            >
+                              No
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="inline-flex items-center gap-1.5">
+                            {onEditInvoice && (
                               <button
                                 type="button"
-                                disabled={deletingInvoiceId === inv.id}
-                                onClick={() => handleDeleteInvoice(inv.id)}
-                                className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
+                                onClick={() => onEditInvoice(inv.id)}
+                                aria-label={`Edit invoice ${inv.invoiceNumber}`}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-text-2)] font-medium"
                               >
-                                {deletingInvoiceId === inv.id ? '...' : 'Confirm'}
+                                <Edit3 className="w-3 h-3" />
+                                Edit
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
-                              >
-                                No
-                              </button>
-                            </div>
-                          ) : (
+                            )}
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(inv.id)}
@@ -544,9 +734,9 @@ export function ReportsView({
                               <Trash2 className="w-3 h-3" />
                               Delete
                             </button>
-                          )}
-                        </td>
-                      )}
+                          </div>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -716,6 +906,59 @@ export function ReportsView({
               </button>
             </div>
           </div>
+
+          {/* Optional Quick PIN Lock Settings */}
+          <form
+            onSubmit={handleSavePinSettings}
+            className="lg:col-span-12 p-5 rounded-xl bg-[var(--pg-surface)] border border-[var(--pg-border)] flex flex-wrap items-end justify-between gap-4 text-xs"
+          >
+            <div className="space-y-1 max-w-md">
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-[var(--pg-accent-text)]" />
+                <h2 className="font-display text-base font-semibold text-[var(--pg-text)]">
+                  Quick Screen PIN Lock (Optional)
+                </h2>
+              </div>
+              <p className="text-[var(--pg-muted)]">
+                Enable an optional 4-digit counter lock screen on this browser without signing out of your cloud session.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 cursor-pointer text-[var(--pg-text-2)]">
+                <input
+                  type="checkbox"
+                  checked={pinEnabled}
+                  onChange={(e) => setPinEnabled(e.target.checked)}
+                  className="rounded border-[var(--pg-border-strong)] accent-[var(--pg-accent)]"
+                />
+                <span>Enable PIN Lock</span>
+              </label>
+
+              <div>
+                <label htmlFor="pin-code-set" className="sr-only">
+                  4-digit PIN
+                </label>
+                <input
+                  id="pin-code-set"
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={8}
+                  value={pinCode}
+                  onChange={(e) => setPinCode(e.target.value)}
+                  placeholder="PIN (e.g. 1111)"
+                  className="w-32 px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-center text-[var(--pg-text)]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] text-[var(--pg-accent-fg)] font-semibold whitespace-nowrap"
+              >
+                {pinSavedMsg ? 'PIN Saved' : 'Save PIN Settings'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 

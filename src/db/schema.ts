@@ -45,6 +45,7 @@ export const customers = pgTable('customers', {
   name: text('name').notNull(),
   mobile: text('mobile').notNull().unique(),
   address: text('address').notNull().default(''),
+  customerType: text('customer_type').notNull().default('Retail'), // 'Retail' | 'Gym Trainer'
   totalPurchases: numeric('total_purchases', { precision: 12, scale: 2 }).notNull().default('0.00'),
   outstandingBalance: numeric('outstanding_balance', { precision: 12, scale: 2 }).notNull().default('0.00'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -69,6 +70,7 @@ export const invoices = pgTable('invoices', {
   customerName: text('customer_name').notNull(),
   customerMobile: text('customer_mobile').notNull().default(''),
   customerAddress: text('customer_address').notNull().default(''),
+  customerType: text('customer_type').notNull().default('Retail'),
   gstType: text('gst_type').notNull().default('CGST_SGST'), // 'CGST_SGST' | 'IGST'
   subtotal: numeric('subtotal', { precision: 12, scale: 2 }).notNull(),
   discountAmount: numeric('discount_amount', { precision: 12, scale: 2 }).notNull().default('0.00'),
@@ -76,12 +78,16 @@ export const invoices = pgTable('invoices', {
   sgstAmount: numeric('sgst_amount', { precision: 12, scale: 2 }).notNull().default('0.00'),
   igstAmount: numeric('igst_amount', { precision: 12, scale: 2 }).notNull().default('0.00'),
   totalTax: numeric('total_tax', { precision: 12, scale: 2 }).notNull().default('0.00'),
+  roundOffAmount: numeric('round_off_amount', { precision: 12, scale: 2 }).notNull().default('0.00'),
   totalAmount: numeric('total_amount', { precision: 12, scale: 2 }).notNull(),
   totalCost: numeric('total_cost', { precision: 12, scale: 2 }).notNull().default('0.00'),
   paidAmount: numeric('paid_amount', { precision: 12, scale: 2 }).notNull(),
+  splitCashAmount: numeric('split_cash_amount', { precision: 12, scale: 2 }).notNull().default('0.00'),
+  splitUpiAmount: numeric('split_upi_amount', { precision: 12, scale: 2 }).notNull().default('0.00'),
   balanceDue: numeric('balance_due', { precision: 12, scale: 2 }).notNull().default('0.00'),
-  paymentMethod: text('payment_method').notNull(), // 'Cash' | 'UPI' | 'Card' | 'Credit' | 'Other'
+  paymentMethod: text('payment_method').notNull(), // 'Cash' | 'UPI' | 'Card' | 'Split' | 'Credit' | 'FOC' | 'Damage' | 'Other'
   createdByUid: text('created_by_uid').notNull().default(''),
+  actorName: text('actor_name').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
@@ -101,6 +107,7 @@ export const invoiceItems = pgTable('invoice_items', {
   taxableAmount: numeric('taxable_amount', { precision: 12, scale: 2 }).notNull(),
   taxAmount: numeric('tax_amount', { precision: 12, scale: 2 }).notNull(),
   lineTotal: numeric('line_total', { precision: 12, scale: 2 }).notNull(),
+  itemTag: text('item_tag').notNull().default('normal'), // 'normal' | 'foc' | 'return' | 'damage'
 });
 
 export const suppliers = pgTable('suppliers', {
@@ -129,7 +136,9 @@ export const purchases = pgTable('purchases', {
   totalAmount: numeric('total_amount', { precision: 12, scale: 2 }).notNull(),
   paidAmount: numeric('paid_amount', { precision: 12, scale: 2 }).notNull().default('0.00'),
   paymentStatus: text('payment_status').notNull().default('Paid'), // 'Paid' | 'Partial' | 'Unpaid'
+  entryType: text('entry_type').notNull().default('paid'), // 'paid' | 'opening' | 'free'
   notes: text('notes').notNull().default(''),
+  actorName: text('actor_name').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
@@ -168,8 +177,10 @@ export const expenses = pgTable('expenses', {
   amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
   expenseDate: text('expense_date').notNull(), // YYYY-MM-DD
   paymentMethod: text('payment_method').notNull().default('Cash'),
+  paidBy: text('paid_by').notNull().default('Store'),
   notes: text('notes').notNull().default(''),
   createdByUid: text('created_by_uid').notNull().default(''),
+  actorName: text('actor_name').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
@@ -187,6 +198,19 @@ export const capitalEntries = pgTable('capital_entries', {
   entryDate: text('entry_date').notNull(), // YYYY-MM-DD
   notes: text('notes').notNull().default(''),
   createdByUid: text('created_by_uid').notNull().default(''),
+  actorName: text('actor_name').notNull().default(''),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const partnerTransfers = pgTable('partner_transfers', {
+  id: serial('id').primaryKey(),
+  fromPartner: text('from_partner').notNull(),
+  toPartner: text('to_partner').notNull(),
+  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
+  transferDate: text('transfer_date').notNull(), // YYYY-MM-DD
+  notes: text('notes').notNull().default(''),
+  createdByUid: text('created_by_uid').notNull().default(''),
+  actorName: text('actor_name').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 

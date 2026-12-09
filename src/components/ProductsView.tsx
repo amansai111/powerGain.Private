@@ -82,6 +82,24 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
   } | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
 
+  // Quick Price Calculator inside Add/Edit Modal
+  const [calcMrpDiscPct, setCalcMrpDiscPct] = useState('25');
+  const [calcMarginPct, setCalcMarginPct] = useState('15');
+
+  function applyQuickPriceCalc(mode: 'purchase' | 'selling') {
+    const mrpVal = parseFloat(form.mrp) || 0;
+    const buyVal = parseFloat(form.purchasePrice) || 0;
+    if (mode === 'purchase' && mrpVal > 0) {
+      const disc = Math.min(99, Math.max(0, parseFloat(calcMrpDiscPct) || 0));
+      const nextBuy = Math.round(mrpVal * (1 - disc / 100) * 100) / 100;
+      setForm((prev) => ({ ...prev, purchasePrice: String(nextBuy) }));
+    } else if (mode === 'selling' && buyVal > 0) {
+      const margin = Math.max(0, parseFloat(calcMarginPct) || 0);
+      const nextSell = Math.round(buyVal * (1 + margin / 100) * 100) / 100;
+      setForm((prev) => ({ ...prev, sellingPrice: String(nextSell) }));
+    }
+  }
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
@@ -411,8 +429,9 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
                 <th className="py-3 px-3 font-medium">Barcode / Batch</th>
                 <th className="py-3 px-3 font-medium text-right">Purchase</th>
                 <th className="py-3 px-3 font-medium text-right">Selling / MRP</th>
-                <th className="py-3 px-3 font-medium text-right">GST</th>
-                <th className="py-3 px-3 font-medium text-right">Stock</th>
+                <th className="py-3 px-3 font-medium text-right">In / Out</th>
+                <th className="py-3 px-3 font-medium text-right">Closing Stock</th>
+                <th className="py-3 px-3 font-medium text-right">Stock Value</th>
                 <th className="py-3 px-3 font-medium">Expiry</th>
                 <th className="py-3 px-4 font-medium text-right">Actions</th>
               </tr>
@@ -420,59 +439,74 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
             <tbody className="divide-y divide-[var(--pg-border)]">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-[var(--pg-muted)]">
+                  <td colSpan={9} className="py-12 text-center text-[var(--pg-muted)]">
                     No products match the current filters.
                   </td>
                 </tr>
               ) : (
-                filtered.map((p) => (
-                  <tr key={p.id} className="hover:bg-[var(--pg-hover)] transition-colors">
-                    <td className="py-3 px-4">
-                      <div className="min-w-0">
-                        <div className="font-medium text-[var(--pg-text)] truncate max-w-[260px]">
-                          {p.name}
+                filtered.map((p) => {
+                  const isAmberLow =
+                    p.quantity > 0 && (p.quantity <= 2 || p.alerts.isLowStock);
+                  const computedStockVal =
+                    p.stockValue !== undefined
+                      ? p.stockValue
+                      : p.quantity * (parseFloat(p.purchasePrice) || 0);
+                  return (
+                    <tr key={p.id} className="hover:bg-[var(--pg-hover)] transition-colors">
+                      <td className="py-3 px-4">
+                        <div className="min-w-0">
+                          <div className="font-medium text-[var(--pg-text)] truncate max-w-[240px]">
+                            {p.name}
+                          </div>
+                          <div className="text-[11px] text-[var(--pg-muted)]">
+                            {p.brand ? `${p.brand} · ` : ''}
+                            {p.category} · GST {Number(p.gstRate).toFixed(0)}%
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 font-mono text-[var(--pg-text-2)]">
+                        <div>{p.barcode || '—'}</div>
+                        <div className="text-[11px] text-[var(--pg-muted)]">{p.batchNumber || '—'}</div>
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono text-[var(--pg-text-2)] tabular-nums">
+                        {formatINR(p.purchasePrice)}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono tabular-nums">
+                        <div className="text-[var(--pg-accent-text)] font-semibold">
+                          {Number(p.sellingPrice) > 0 ? formatINR(p.sellingPrice) : 'Flexible'}
                         </div>
                         <div className="text-[11px] text-[var(--pg-muted)]">
-                          {p.brand ? `${p.brand} · ` : ''}{p.category}
+                          MRP {formatINR(p.mrp)}
                         </div>
-                      </div>
-                    </td>
-                    <td className="py-3 px-3 font-mono text-[var(--pg-text-2)]">
-                      <div>{p.barcode || '—'}</div>
-                      <div className="text-[11px] text-[var(--pg-muted)]">{p.batchNumber || '—'}</div>
-                    </td>
-                    <td className="py-3 px-3 text-right font-mono text-[var(--pg-text-2)] tabular-nums">
-                      {formatINR(p.purchasePrice)}
-                    </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">
-                      <div className="text-[var(--pg-accent-text)] font-semibold">
-                        {Number(p.sellingPrice) > 0 ? formatINR(p.sellingPrice) : 'Flexible'}
-                      </div>
-                      <div className="text-[11px] text-[var(--pg-muted)]">
-                        MRP {formatINR(p.mrp)}
-                      </div>
-                    </td>
-                    <td className="py-3 px-3 text-right font-mono text-[var(--pg-text-2)] tabular-nums">
-                      {Number(p.gstRate).toFixed(0)}%
-                    </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">
-                      <div
-                        className={`font-semibold ${
-                          p.alerts.isOutOfStock
-                            ? 'text-[var(--pg-danger)]'
-                            : p.alerts.isLowStock
-                              ? 'text-[var(--pg-warn)]'
-                              : 'text-[var(--pg-text)]'
-                        }`}
-                      >
-                        {p.quantity} units
-                      </div>
-                      {(p.alerts.isOutOfStock || p.alerts.isLowStock) && (
-                        <div className="text-[11px] text-[var(--pg-warn)]">
-                          {p.alerts.isOutOfStock ? 'Out of stock' : 'Low stock'}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono text-[11px] text-[var(--pg-muted)] tabular-nums whitespace-nowrap">
+                        +{p.totalPurchasedQty ?? p.quantity} / −{p.totalSoldQty ?? 0}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono tabular-nums">
+                        <div
+                          className={`font-semibold ${
+                            p.quantity === 0
+                              ? 'text-[var(--pg-danger)]'
+                              : isAmberLow
+                                ? 'text-[var(--pg-warn)]'
+                                : 'text-[var(--pg-text)]'
+                          }`}
+                        >
+                          {p.quantity} units
                         </div>
-                      )}
-                    </td>
+                        {(p.quantity === 0 || isAmberLow) && (
+                          <div
+                            className={`text-[10px] font-medium ${
+                              p.quantity === 0 ? 'text-[var(--pg-danger)]' : 'text-[var(--pg-warn)]'
+                            }`}
+                          >
+                            {p.quantity === 0 ? 'Out of Stock' : 'Low Stock'}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono text-[var(--pg-text)] tabular-nums">
+                        {formatINR(computedStockVal)}
+                      </td>
                     <td className="py-3 px-3 font-mono">
                       <div
                         className={
@@ -494,17 +528,16 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
                         </div>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(p)}
-                          aria-label={`Edit ${p.name}`}
-                          className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border)] text-[var(--pg-text-2)] hover:text-[var(--pg-text)]"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-                        {userRole === 'admin' && (
+                      <td className="py-3 px-4 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(p)}
+                            aria-label={`Edit ${p.name}`}
+                            className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border)] text-[var(--pg-text-2)] hover:text-[var(--pg-text)]"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(p)}
@@ -513,11 +546,11 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -925,6 +958,57 @@ export function ProductsView({ products, userRole, onRefresh }: ProductsViewProp
                   }
                   className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
                 />
+              </div>
+            </div>
+
+            <div className="p-3 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-xs space-y-2">
+              <div className="font-medium text-[var(--pg-text-2)]">
+                Quick Price Calculator (MRP Discount &amp; Profit Margin)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="flex items-center gap-2">
+                  <label htmlFor="calc-disc" className="text-[11px] text-[var(--pg-muted)] whitespace-nowrap">
+                    MRP Disc %
+                  </label>
+                  <input
+                    id="calc-disc"
+                    type="number"
+                    min={0}
+                    max={99}
+                    step="0.5"
+                    value={calcMrpDiscPct}
+                    onChange={(e) => setCalcMrpDiscPct(e.target.value)}
+                    className="w-20 px-2 py-1 rounded bg-[var(--pg-surface)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => applyQuickPriceCalc('purchase')}
+                    className="px-2.5 py-1 rounded bg-[var(--pg-surface)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border-strong)] text-[11px] font-medium text-[var(--pg-accent-text)] whitespace-nowrap"
+                  >
+                    Set Purchase
+                  </button>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label htmlFor="calc-margin" className="text-[11px] text-[var(--pg-muted)] whitespace-nowrap">
+                    Margin %
+                  </label>
+                  <input
+                    id="calc-margin"
+                    type="number"
+                    min={0}
+                    step="0.5"
+                    value={calcMarginPct}
+                    onChange={(e) => setCalcMarginPct(e.target.value)}
+                    className="w-20 px-2 py-1 rounded bg-[var(--pg-surface)] border border-[var(--pg-border)] font-mono text-[var(--pg-text)]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => applyQuickPriceCalc('selling')}
+                    className="px-2.5 py-1 rounded bg-[var(--pg-surface)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border-strong)] text-[11px] font-medium text-[var(--pg-accent-text)] whitespace-nowrap"
+                  >
+                    Set Selling
+                  </button>
+                </div>
               </div>
             </div>
 

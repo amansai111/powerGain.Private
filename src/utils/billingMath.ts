@@ -1,3 +1,13 @@
+import type {
+  CapitalEntry,
+  ItemTag,
+  PartnerCapitalRow,
+  PartnerLedgerSummary,
+  PartnerTransfer,
+  StoreActor,
+  StorePartner,
+} from '../types/store';
+
 export const PRODUCT_CATEGORIES = [
   'Whey Protein',
   'Mass Gainer',
@@ -20,7 +30,31 @@ export const EXPENSE_CATEGORIES = [
   'Other Business Expenses',
 ] as const;
 
-export const PAYMENT_METHODS = ['Cash', 'UPI', 'Card', 'Credit', 'Other'] as const;
+export const PAYMENT_METHODS = [
+  'Cash',
+  'UPI',
+  'Card',
+  'Split',
+  'Credit',
+  'FOC',
+  'Damage',
+] as const;
+
+export const STORE_PARTNERS: readonly StorePartner[] = [
+  'Dharmendra',
+  'Abhinash',
+  'Aman',
+  'Bicky',
+] as const;
+
+export const PARTNER_ACTORS: readonly StoreActor[] = [
+  'Aman Sai',
+  'Bicky',
+  'Dharmendra',
+  'Abhinash',
+] as const;
+
+export const PARTNER_TARGET_CAPITAL = 40000;
 
 export type GstType = 'CGST_SGST' | 'IGST';
 
@@ -32,9 +66,11 @@ export interface CartLineInput {
   unitPrice: number;
   purchasePrice: number;
   gstRate: number;
+  itemTag?: ItemTag;
 }
 
 export interface CalculatedLineItem extends CartLineInput {
+  itemTag: ItemTag;
   grossTotal: number;
   discountShare: number;
   taxableAmount: number;
@@ -51,6 +87,7 @@ export interface CartCalculationResult {
   sgstAmount: number;
   igstAmount: number;
   totalTax: number;
+  roundOffAmount: number;
   totalAmount: number;
   totalCost: number;
   estimatedProfit: number;
@@ -74,67 +111,118 @@ export function formatInvoiceNumber(
 
 /**
  * Calculates GST-inclusive Indian retail POS totals with proportional discount,
- * CGST+SGST (intra-state) or IGST (inter-state), and exact COGS.
+ * CGST+SGST (intra-state) or IGST (inter-state), special item tags (normal, foc,
+ * return, damage), optional round-off, and exact COGS.
  */
 export function calculateCartTotals(
   items: CartLineInput[],
   discountInput: number,
   discountMode: 'percent' | 'flat',
-  gstType: GstType
+  gstType: GstType,
+  applyRoundOff = false
 ): CartCalculationResult {
   const validItems = items.filter((i) => i.quantity > 0 && i.unitPrice >= 0);
+
+  // Only normal items carry positive sale price eligible for bill-level discount
+  const positiveGrossSubtotal = round2(
+    validItems.reduce((sum, item) => {
+      const tag: ItemTag = item.itemTag || 'normal';
+      if (tag !== 'normal') return sum;
+      return sum + item.unitPrice * item.quantity;
+    }, 0)
+  );
+
   const grossSubtotal = round2(
-    validItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
+    validItems.reduce((sum, item) => {
+      const tag: ItemTag = item.itemTag || 'normal';
+      if (tag === 'foc' || tag === 'damage') return sum;
+      if (tag === 'return') return sum - item.unitPrice * item.quantity;
+      return sum + item.unitPrice * item.quantity;
+    }, 0)
   );
 
   let discountAmount = 0;
-  if (grossSubtotal > 0 && discountInput > 0) {
+  if (positiveGrossSubtotal > 0 && discountInput > 0) {
     if (discountMode === 'percent') {
       const clampedPct = Math.min(100, Math.max(0, discountInput));
-      discountAmount = round2((grossSubtotal * clampedPct) / 100);
+      discountAmount = round2((positiveGrossSubtotal * clampedPct) / 100);
     } else {
-      discountAmount = round2(Math.min(grossSubtotal, Math.max(0, discountInput)));
+      discountAmount = round2(Math.min(positiveGrossSubtotal, Math.max(0, discountInput)));
     }
   }
 
   let taxableSubtotal = 0;
   let totalTax = 0;
-  let totalAmount = 0;
+  let rawTotalAmount = 0;
   let totalCost = 0;
 
-  const calculatedItems: CalculatedLineItem[] = validItems.map((item, idx) => {
-    const grossTotal = round2(item.unitPrice * item.quantity);
-    const ratio = grossSubtotal > 0 ? grossTotal / grossSubtotal : 0;
-    const discountShare =
-      idx === validItems.length - 1 && discountAmount > 0
-        ? round2(
-            discountAmount -
-              validItems
-                .slice(0, -1)
-                .reduce(
-                  (acc, prev) =>
-                    acc +
-                    round2(
-                      (round2(prev.unitPrice * prev.quantity) / grossSubtotal) * discountAmount
-                    ),
-                  0
-                )
-          )
-        : round2(discountAmount * ratio);
+  const normalIndices = validItems
+    .map((it, idx) => ((it.itemTag || 'normal') === 'normal' ? idx : -1))
+    .filter((idx) => idx >= 0);
+  const lastNormalIdx = normalIndices.length > 0 ? normalIndices[normalIndices.length - 1] : -1;
 
-    const lineTotal = round2(Math.max(0, grossTotal - discountShare));
+  let distributedDiscount = 0;
+
+  const calculatedItems: CalculatedLineItem[] = validItems.map((item, idx) => {
+    const tag: ItemTag = item.itemTag || 'normal';
+
+    if (tag === 'foc' || tag === 'damage') {
+      const lineCost = round2(item.purchasePrice * item.quantity);
+      totalCost = round2(totalCost + lineCost);
+      return {
+        ...item,
+        itemTag: tag,
+        unitPrice: 0,
+        grossTotal: 0,
+        discountShare: 0,
+        taxableAmount: 0,
+        taxAmount: 0,
+        lineTotal: 0,
+      };
+    }
+
+    if (tag === 'return') {
+      const lineGross = round2(-(item.unitPrice * item.quantity));
+      const rate = Math.max(0, item.gstRate);
+      const taxableAmount = round2(lineGross / (1 + rate / 100));
+      const taxAmount = round2(lineGross - taxableAmount);
+      taxableSubtotal = round2(taxableSubtotal + taxableAmount);
+      totalTax = round2(totalTax + taxAmount);
+      rawTotalAmount = round2(rawTotalAmount + lineGross);
+      totalCost = round2(totalCost - item.purchasePrice * item.quantity);
+      return {
+        ...item,
+        itemTag: tag,
+        grossTotal: lineGross,
+        discountShare: 0,
+        taxableAmount,
+        taxAmount,
+        lineTotal: lineGross,
+      };
+    }
+
+    const itemGross = round2(item.unitPrice * item.quantity);
+    const ratio = positiveGrossSubtotal > 0 ? itemGross / positiveGrossSubtotal : 0;
+    const discountShare =
+      idx === lastNormalIdx && discountAmount > 0
+        ? round2(discountAmount - distributedDiscount)
+        : round2(discountAmount * ratio);
+    distributedDiscount = round2(distributedDiscount + discountShare);
+
+    const lineTotal = round2(Math.max(0, itemGross - discountShare));
     const rate = Math.max(0, item.gstRate);
     const taxableAmount = round2(lineTotal / (1 + rate / 100));
     const taxAmount = round2(lineTotal - taxableAmount);
 
     taxableSubtotal = round2(taxableSubtotal + taxableAmount);
     totalTax = round2(totalTax + taxAmount);
-    totalAmount = round2(totalAmount + lineTotal);
+    rawTotalAmount = round2(rawTotalAmount + lineTotal);
     totalCost = round2(totalCost + item.purchasePrice * item.quantity);
 
     return {
       ...item,
-      grossTotal,
+      itemTag: tag,
+      grossTotal: itemGross,
       discountShare,
       taxableAmount,
       taxAmount,
@@ -153,6 +241,9 @@ export function calculateCartTotals(
     igstAmount = totalTax;
   }
 
+  const roundedTarget = applyRoundOff ? Math.round(rawTotalAmount) : rawTotalAmount;
+  const roundOffAmount = applyRoundOff ? round2(roundedTarget - rawTotalAmount) : 0;
+  const totalAmount = round2(rawTotalAmount + roundOffAmount);
   const estimatedProfit = round2(taxableSubtotal - totalCost);
 
   return {
@@ -164,6 +255,7 @@ export function calculateCartTotals(
     sgstAmount,
     igstAmount,
     totalTax,
+    roundOffAmount,
     totalAmount,
     totalCost,
     estimatedProfit,
@@ -275,6 +367,116 @@ export function calculateAvailableBalance(params: {
 
 export const calculateAvailableProfit = calculateAvailablePurchase;
 
+export function normalizeStorePartner(name: string): StorePartner | 'Security' | 'Other' {
+  const n = name.trim().toLowerCase();
+  if (n.includes('d,a,b,a') || n.includes('security')) return 'Security';
+  if (n.includes('dharmendra')) return 'Dharmendra';
+  if (n.includes('abhinash')) return 'Abhinash';
+  if (n.includes('aman')) return 'Aman';
+  if (n.includes('bicky')) return 'Bicky';
+  return 'Other';
+}
+
+export function calculatePartnerSummary(params: {
+  capitalEntries: Array<Pick<CapitalEntry, 'partnerName' | 'entryType' | 'amount'>>;
+  partnerTransfers: Array<Pick<PartnerTransfer, 'fromPartner' | 'toPartner' | 'amount'>>;
+  targetPerPartner?: number;
+}): Pick<PartnerLedgerSummary, 'rows' | 'totals'> {
+  const targetPerPartner = params.targetPerPartner ?? PARTNER_TARGET_CAPITAL;
+
+  let sharedSecurityTotal = 0;
+  const setupByPartner = new Map<StorePartner, number>();
+  const cashByPartner = new Map<StorePartner, number>();
+  const transferByPartner = new Map<StorePartner, number>();
+
+  for (const p of STORE_PARTNERS) {
+    setupByPartner.set(p, 0);
+    cashByPartner.set(p, 0);
+    transferByPartner.set(p, 0);
+  }
+
+  for (const cap of params.capitalEntries) {
+    const amt = Number(cap.amount) || 0;
+    const who = normalizeStorePartner(cap.partnerName || '');
+    if (cap.entryType === 'setup_investment') {
+      if (who === 'Security') {
+        sharedSecurityTotal = round2(sharedSecurityTotal + amt);
+      } else if (who !== 'Other') {
+        setupByPartner.set(who, round2((setupByPartner.get(who) || 0) + amt));
+      }
+    } else if (cap.entryType === 'cash_in') {
+      if (who !== 'Security' && who !== 'Other') {
+        cashByPartner.set(who, round2((cashByPartner.get(who) || 0) + amt));
+      }
+    } else if (cap.entryType === 'withdrawal') {
+      if (who !== 'Security' && who !== 'Other') {
+        cashByPartner.set(who, round2((cashByPartner.get(who) || 0) - amt));
+      }
+    }
+  }
+
+  for (const tr of params.partnerTransfers) {
+    const amt = Number(tr.amount) || 0;
+    const fromWho = normalizeStorePartner(tr.fromPartner || '');
+    const toWho = normalizeStorePartner(tr.toPartner || '');
+    if (fromWho !== 'Security' && fromWho !== 'Other') {
+      transferByPartner.set(fromWho, round2((transferByPartner.get(fromWho) || 0) + amt));
+    }
+    if (toWho !== 'Security' && toWho !== 'Other') {
+      transferByPartner.set(toWho, round2((transferByPartner.get(toWho) || 0) - amt));
+    }
+  }
+
+  const securityShare = round2(sharedSecurityTotal / STORE_PARTNERS.length);
+
+  const rows: PartnerCapitalRow[] = STORE_PARTNERS.map((partner) => {
+    const setupPaid = round2(setupByPartner.get(partner) || 0);
+    const cashPaid = round2(cashByPartner.get(partner) || 0);
+    const transferNet = round2(transferByPartner.get(partner) || 0);
+    const netContributed = round2(securityShare + setupPaid + cashPaid + transferNet);
+    const pendingPayable = round2(Math.max(0, targetPerPartner - netContributed));
+
+    const noteParts: string[] = [];
+    if (pendingPayable === 0) {
+      noteParts.push('Target settled');
+    } else {
+      noteParts.push(`Pending ${formatINR(pendingPayable)}`);
+    }
+    if (transferNet > 0) {
+      noteParts.push(`+${formatINR(transferNet)} partner transfer`);
+    } else if (transferNet < 0) {
+      noteParts.push(`-${formatINR(Math.abs(transferNet))} adjusted`);
+    }
+
+    return {
+      partnerName: partner,
+      targetCapital: targetPerPartner,
+      securityDepositShare: securityShare,
+      setupExpensesPaid: setupPaid,
+      cashMaterialPaid: cashPaid,
+      internalTransferNet: transferNet,
+      netContributed,
+      pendingPayable,
+      notes: noteParts.join(' · '),
+    };
+  });
+
+  const totals = {
+    targetCapital: round2(rows.reduce((s, r) => s + r.targetCapital, 0)),
+    securityDepositShare: round2(rows.reduce((s, r) => s + r.securityDepositShare, 0)),
+    setupExpensesPaid: round2(rows.reduce((s, r) => s + r.setupExpensesPaid, 0)),
+    cashMaterialPaid: round2(rows.reduce((s, r) => s + r.cashMaterialPaid, 0)),
+    internalTransferNet: round2(rows.reduce((s, r) => s + r.internalTransferNet, 0)),
+    netContributed: round2(rows.reduce((s, r) => s + r.netContributed, 0)),
+    pendingPayable: round2(rows.reduce((s, r) => s + r.pendingPayable, 0)),
+    setupAndSecurityTotal: round2(
+      sharedSecurityTotal + rows.reduce((s, r) => s + r.setupExpensesPaid, 0)
+    ),
+  };
+
+  return { rows, totals };
+}
+
 export function stripRateBatchSuffix(name: string): string {
   return name.replace(/\s*\(₹[0-9]+(?:\.[0-9]+)?\)\s*$/, '').trim();
 }
@@ -306,40 +508,65 @@ export function formatINR(value: number | string): string {
 export function buildWhatsAppInvoiceMessage(params: {
   invoiceNumber: string;
   customerName: string;
+  customerType?: string;
   customerAddress?: string;
   createdAt: string;
-  items: Array<{ productName: string; quantity: number; lineTotal: number | string }>;
+  items: Array<{
+    productName: string;
+    quantity: number;
+    lineTotal: number | string;
+    itemTag?: string;
+  }>;
   subtotal: number | string;
   discountAmount: number | string;
   totalTax: number | string;
+  roundOffAmount?: number | string;
   totalAmount: number | string;
   paymentMethod: string;
 }): string {
   const lines = [
     `*PowerGain Supplements Store*`,
-    `Bonda Gaon, Opposite Assam Roofing Limited, Narangi, Guwahati - 781026`,
-    `Contact: 9365329917`,
+    `Bonda Gaon, Opp. Assam Roofing Ltd., Narangi, Guwahati - 781026`,
+    `Contact: 9365329917, 87248 18644, 88224 58647`,
     `Invoice: *${params.invoiceNumber}*`,
-    `Customer: ${params.customerName}`,
+    `Customer: ${params.customerName}${params.customerType && params.customerType !== 'Retail' ? ` (${params.customerType})` : ''}`,
     params.customerAddress?.trim()
       ? `Delivery Address: ${params.customerAddress.trim()}`
       : null,
     `Date: ${new Date(params.createdAt).toLocaleString('en-IN')}`,
     `----------------------------`,
-    ...params.items.map(
-      (it) =>
-        `• ${it.productName} x${it.quantity} — ${formatINR(it.lineTotal)}`
-    ),
+    ...params.items.map((it) => {
+      const tagLabel =
+        it.itemTag && it.itemTag !== 'normal' ? ` [${it.itemTag.toUpperCase()}]` : '';
+      return `• ${it.productName}${tagLabel} x${it.quantity} — ${formatINR(it.lineTotal)}`;
+    }),
     `----------------------------`,
     `Taxable Value: ${formatINR(params.subtotal)}`,
-    `GST Total: ${formatINR(params.totalTax)}`,
+    Number(params.totalTax) > 0 ? `GST Total: ${formatINR(params.totalTax)}` : `GST: Non-GST Retail Bill`,
     Number(params.discountAmount) > 0
       ? `Discount: -${formatINR(params.discountAmount)}`
       : null,
+    Number(params.roundOffAmount || 0) !== 0
+      ? `Round Off: ${formatINR(params.roundOffAmount || 0)}`
+      : null,
     `*Payable Total: ${formatINR(params.totalAmount)}*`,
     `Payment Mode: ${params.paymentMethod}`,
-    `Thank you for fueling your gains with PowerGain!`,
+    `Thank you for shopping at PowerGain!`,
   ].filter(Boolean);
 
   return lines.join('\n');
+}
+
+export function buildWhatsAppUdhaarReminder(params: {
+  customerName: string;
+  outstandingBalance: number | string;
+}): string {
+  const dueFormatted = formatINR(params.outstandingBalance);
+  return [
+    `Namaste ${params.customerName} ji,`,
+    `Gentle reminder from *PowerGain Supplements Store* (Bonda Gaon, Narangi, Guwahati).`,
+    `Aapka pending store balance (Udhaar) *${dueFormatted}* due hai.`,
+    `Please UPI / Cash se jaldi clear kar dijiyega. Contact: 9365329917, 87248 18644, 88224 58647.`,
+    `Thank you!`,
+  ].join('\n');
 }

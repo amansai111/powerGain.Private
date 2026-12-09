@@ -1,4 +1,20 @@
+import type { StoreActor } from '../types/store';
+
 const TOKEN_STORAGE_KEY = 'pg_auth_token';
+const ACTOR_STORAGE_KEY = 'pg_active_actor';
+const PIN_LOCK_STORAGE_KEY = 'pg_pin_lock_config';
+
+export const STORE_ACTORS: readonly StoreActor[] = [
+  'Aman Sai',
+  'Bicky',
+  'Dharmendra',
+  'Abhinash',
+] as const;
+
+export interface PinLockConfig {
+  enabled: boolean;
+  pin: string;
+}
 
 function loadStoredToken(): string | null {
   try {
@@ -8,7 +24,22 @@ function loadStoredToken(): string | null {
   }
 }
 
+function loadStoredActor(): StoreActor {
+  try {
+    if (typeof window !== 'undefined') {
+      const saved = window.localStorage.getItem(ACTOR_STORAGE_KEY) as StoreActor | null;
+      if (saved && (STORE_ACTORS as readonly string[]).includes(saved)) {
+        return saved;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'Aman Sai';
+}
+
 let inMemoryToken: string | null = loadStoredToken();
+let inMemoryActor: StoreActor = loadStoredActor();
 
 export function setAuthToken(token: string | null) {
   inMemoryToken = token;
@@ -29,6 +60,49 @@ export function getAuthToken(): string | null {
   return inMemoryToken;
 }
 
+export function getActiveActor(): StoreActor {
+  return inMemoryActor;
+}
+
+export function setActiveActor(actor: StoreActor) {
+  inMemoryActor = actor;
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(ACTOR_STORAGE_KEY, actor);
+    }
+  } catch {
+    // ignore storage restriction
+  }
+}
+
+export function getPinLockConfig(): PinLockConfig {
+  try {
+    if (typeof window !== 'undefined') {
+      const raw = window.localStorage.getItem(PIN_LOCK_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<PinLockConfig>;
+        return {
+          enabled: Boolean(parsed.enabled && parsed.pin && parsed.pin.length >= 4),
+          pin: typeof parsed.pin === 'string' ? parsed.pin : '1111',
+        };
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return { enabled: false, pin: '1111' };
+}
+
+export function setPinLockConfig(config: PinLockConfig) {
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(PIN_LOCK_STORAGE_KEY, JSON.stringify(config));
+    }
+  } catch {
+    // ignore
+  }
+}
+
 export async function apiFetch<T>(
   url: string,
   options: RequestInit = {}
@@ -43,6 +117,9 @@ export async function apiFetch<T>(
   }
   if (inMemoryToken) {
     headers.set('Authorization', `Bearer ${inMemoryToken}`);
+  }
+  if (inMemoryActor) {
+    headers.set('X-Store-Actor', inMemoryActor);
   }
 
   const res = await fetch(url, {

@@ -1,6 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { IndianRupee, Plus, Trash2, Truck, X } from 'lucide-react';
-import type { Product, Purchase, Supplier, UserRole } from '../types/store';
+import { Edit3, IndianRupee, Plus, Trash2, Truck, X } from 'lucide-react';
+import type {
+  Product,
+  Purchase,
+  PurchaseEntryType,
+  Supplier,
+  UserRole,
+} from '../types/store';
 import { apiFetch } from '../utils/api';
 import { formatINR } from '../utils/billingMath';
 
@@ -24,7 +30,7 @@ export function PurchasesView({
   suppliers,
   purchases,
   products,
-  userRole,
+  userRole: _userRole,
   onRefresh,
 }: PurchasesViewProps) {
   const [subTab, setSubTab] = useState<'purchases' | 'suppliers'>('purchases');
@@ -34,8 +40,9 @@ export function PurchasesView({
   const [confirmDeleteSupplierId, setConfirmDeleteSupplierId] = useState<number | null>(null);
   const [deletingSupplierId, setDeletingSupplierId] = useState<number | null>(null);
 
-  // New Supplier Modal
+  // Add / Edit Supplier Modal
   const [showSupplierModal, setShowSupplierModal] = useState(false);
+  const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null);
   const [supName, setSupName] = useState('');
   const [supContact, setSupContact] = useState('');
   const [supMobile, setSupMobile] = useState('');
@@ -44,11 +51,13 @@ export function PurchasesView({
   const [supAddress, setSupAddress] = useState('');
   const [savingSup, setSavingSup] = useState(false);
 
-  // New Purchase Modal
+  // Add / Edit Purchase Modal
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
+  const [editingPurchase, setEditingPurchase] = useState<Purchase | null>(null);
   const [poSupplierId, setPoSupplierId] = useState('');
   const [poSupplierInv, setPoSupplierInv] = useState('');
   const [poDate, setPoDate] = useState(new Date().toISOString().slice(0, 10));
+  const [poEntryType, setPoEntryType] = useState<PurchaseEntryType>('paid');
   const [poPaid, setPoPaid] = useState('');
   const [poNotes, setPoNotes] = useState('');
   const [poLines, setPoLines] = useState<PurchaseLineDraft[]>([
@@ -63,23 +72,54 @@ export function PurchasesView({
   const [supPayNotes, setSupPayNotes] = useState('');
   const [savingPay, setSavingPay] = useState(false);
 
-  async function handleCreateSupplier(e: FormEvent) {
+  function openAddSupplierModal() {
+    setEditingSupplier(null);
+    setSupName('');
+    setSupContact('');
+    setSupMobile('');
+    setSupEmail('');
+    setSupGstin('');
+    setSupAddress('');
+    setShowSupplierModal(true);
+  }
+
+  function openEditSupplierModal(s: Supplier) {
+    setEditingSupplier(s);
+    setSupName(s.name);
+    setSupContact(s.contactPerson || '');
+    setSupMobile(s.mobile || '');
+    setSupEmail(s.email || '');
+    setSupGstin(s.gstin || '');
+    setSupAddress(s.address || '');
+    setShowSupplierModal(true);
+  }
+
+  async function handleSaveSupplier(e: FormEvent) {
     e.preventDefault();
     setSavingSup(true);
     setError(null);
     try {
-      await apiFetch('/api/suppliers', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: supName,
-          contactPerson: supContact,
-          mobile: supMobile,
-          email: supEmail,
-          gstin: supGstin,
-          address: supAddress,
-        }),
-      });
+      const payload = {
+        name: supName,
+        contactPerson: supContact,
+        mobile: supMobile,
+        email: supEmail,
+        gstin: supGstin,
+        address: supAddress,
+      };
+      if (editingSupplier) {
+        await apiFetch(`/api/suppliers/${editingSupplier.id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
+      } else {
+        await apiFetch('/api/suppliers', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+      }
       setShowSupplierModal(false);
+      setEditingSupplier(null);
       setSupName('');
       setSupContact('');
       setSupMobile('');
@@ -95,6 +135,7 @@ export function PurchasesView({
   }
 
   function openNewPurchaseModal() {
+    setEditingPurchase(null);
     setPoSupplierId(suppliers[0] ? String(suppliers[0].id) : '');
     const firstProd = products[0];
     setPoLines([
@@ -107,8 +148,38 @@ export function PurchasesView({
       },
     ]);
     setPoPaid('');
+    setPoEntryType('paid');
+    setPoDate(new Date().toISOString().slice(0, 10));
     setPoSupplierInv('');
     setPoNotes('');
+    setShowPurchaseModal(true);
+  }
+
+  function openEditPurchaseModal(po: Purchase) {
+    setEditingPurchase(po);
+    setPoSupplierId(String(po.supplierId));
+    setPoSupplierInv(po.supplierInvoiceNo || '');
+    setPoDate(po.purchaseDate || new Date().toISOString().slice(0, 10));
+    const entryType: PurchaseEntryType =
+      po.entryType === 'opening' || po.entryType === 'free' ? po.entryType : 'paid';
+    setPoEntryType(entryType);
+    setPoPaid(String(Number(po.paidAmount || 0)));
+    setPoNotes(po.notes || '');
+    setPoLines(
+      (po.items || []).map((it) => {
+        const matchedProd =
+          (it.productId ? products.find((p) => p.id === it.productId) : undefined) ||
+          products.find((p) => p.name.toLowerCase() === it.productName.toLowerCase()) ||
+          products[0];
+        return {
+          productId: matchedProd ? String(matchedProd.id) : String(it.productId || ''),
+          quantity: String(it.quantity),
+          unitCost: String(Number(it.unitCost || 0)),
+          batchNumber: it.batchNumber || '',
+          expiryDate: it.expiryDate || '',
+        };
+      })
+    );
     setShowPurchaseModal(true);
   }
 
@@ -120,7 +191,7 @@ export function PurchasesView({
         if (patch.productId) {
           const prod = products.find((p) => String(p.id) === patch.productId);
           if (prod) {
-            next.unitCost = prod.purchasePrice;
+            next.unitCost = poEntryType === 'free' ? '0' : prod.purchasePrice;
             next.batchNumber = prod.batchNumber;
             next.expiryDate = prod.expiryDate;
           }
@@ -132,36 +203,51 @@ export function PurchasesView({
 
   const poTotal = poLines.reduce((sum, l) => {
     const qty = Number(l.quantity) || 0;
-    const cost = Number(l.unitCost) || 0;
+    const cost = poEntryType === 'free' ? 0 : Number(l.unitCost) || 0;
     return sum + qty * cost;
   }, 0);
 
-  async function handleCreatePurchase(e: FormEvent) {
+  async function handleSavePurchase(e: FormEvent) {
     e.preventDefault();
     setSavingPo(true);
     setError(null);
     try {
-      await apiFetch('/api/purchases', {
-        method: 'POST',
-        body: JSON.stringify({
-          supplierId: Number(poSupplierId),
-          supplierInvoiceNo: poSupplierInv,
-          purchaseDate: poDate,
-          paidAmount: poPaid.trim() === '' ? poTotal : Number(poPaid),
-          notes: poNotes,
-          items: poLines.map((l) => ({
-            productId: Number(l.productId),
-            quantity: Number(l.quantity),
-            unitCost: Number(l.unitCost),
-            batchNumber: l.batchNumber,
-            expiryDate: l.expiryDate,
-          })),
-        }),
-      });
+      const payload = {
+        supplierId: Number(poSupplierId),
+        supplierInvoiceNo: poSupplierInv,
+        purchaseDate: poDate,
+        entryType: poEntryType,
+        paidAmount:
+          poEntryType === 'free'
+            ? 0
+            : poPaid.trim() === ''
+              ? poTotal
+              : Number(poPaid),
+        notes: poNotes,
+        items: poLines.map((l) => ({
+          productId: Number(l.productId),
+          quantity: Number(l.quantity),
+          unitCost: poEntryType === 'free' ? 0 : Number(l.unitCost),
+          batchNumber: l.batchNumber,
+          expiryDate: l.expiryDate,
+        })),
+      };
+      if (editingPurchase) {
+        await apiFetch(`/api/purchases/${editingPurchase.id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
+      } else {
+        await apiFetch('/api/purchases', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+      }
       setShowPurchaseModal(false);
+      setEditingPurchase(null);
       onRefresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to record purchase.');
+      setError(err instanceof Error ? err.message : 'Failed to save purchase.');
     } finally {
       setSavingPo(false);
     }
@@ -236,7 +322,7 @@ export function PurchasesView({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setShowSupplierModal(true)}
+            onClick={openAddSupplierModal}
             className="px-3.5 py-2.5 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border-strong)] text-xs sm:text-sm font-medium text-[var(--pg-text)] flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Truck className="w-4 h-4" />
@@ -305,16 +391,14 @@ export function PurchasesView({
                   <th className="py-3 px-3 font-medium text-right">Total</th>
                   <th className="py-3 px-3 font-medium text-right">Paid</th>
                   <th className="py-3 px-4 font-medium text-right">Status</th>
-                  {userRole === 'admin' && (
-                    <th className="py-3 px-4 font-medium text-right">Action</th>
-                  )}
+                  <th className="py-3 px-4 font-medium text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--pg-border)]">
                 {purchases.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={userRole === 'admin' ? 8 : 7}
+                      colSpan={8}
                       className="py-12 text-center text-[var(--pg-muted)]"
                     >
                       No purchase invoices recorded yet. Add a supplier and products first.
@@ -325,14 +409,22 @@ export function PurchasesView({
                     <tr key={po.id} className="hover:bg-[var(--pg-hover)]">
                       <td className="py-3 px-4 font-mono text-[var(--pg-accent-text)] font-semibold">
                         <div>{po.purchaseNumber}</div>
-                        {po.supplierInvoiceNo && (
-                          <div className="text-[11px] font-normal text-[var(--pg-muted)]">
-                            Ref: {po.supplierInvoiceNo}
-                          </div>
-                        )}
+                        <div className="text-[10px] font-normal text-[var(--pg-muted)]">
+                          {po.entryType === 'opening'
+                            ? 'Opening Stock'
+                            : po.entryType === 'free'
+                              ? 'Free / Promo'
+                              : 'Purchase'}
+                          {po.supplierInvoiceNo ? ` · Ref ${po.supplierInvoiceNo}` : ''}
+                        </div>
                       </td>
                       <td className="py-3 px-3 text-[var(--pg-text)] font-medium">
-                        {po.supplierName}
+                        <div>{po.supplierName}</div>
+                        {po.actorName && (
+                          <div className="text-[10px] font-normal text-[var(--pg-muted)]">
+                            By {po.actorName}
+                          </div>
+                        )}
                       </td>
                       <td className="py-3 px-3 font-mono text-[var(--pg-text-2)]">
                         {po.purchaseDate}
@@ -361,27 +453,35 @@ export function PurchasesView({
                           {po.paymentStatus}
                         </span>
                       </td>
-                      {userRole === 'admin' && (
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
-                          {confirmDeletePurchaseId === po.id ? (
-                            <div className="inline-flex items-center gap-1">
-                              <button
-                                type="button"
-                                disabled={deletingPurchaseId === po.id}
-                                onClick={() => handleDeletePurchase(po.id)}
-                                className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
-                              >
-                                {deletingPurchaseId === po.id ? '...' : 'Confirm'}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeletePurchaseId(null)}
-                                className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
-                              >
-                                No
-                              </button>
-                            </div>
-                          ) : (
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        {confirmDeletePurchaseId === po.id ? (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={deletingPurchaseId === po.id}
+                              onClick={() => handleDeletePurchase(po.id)}
+                              className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
+                            >
+                              {deletingPurchaseId === po.id ? '...' : 'Confirm'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeletePurchaseId(null)}
+                              className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
+                            >
+                              No
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditPurchaseModal(po)}
+                              aria-label={`Edit purchase ${po.purchaseNumber}`}
+                              className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border)] text-[var(--pg-text-2)] hover:text-[var(--pg-text)]"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeletePurchaseId(po.id)}
@@ -390,9 +490,9 @@ export function PurchasesView({
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
-                          )}
-                        </td>
-                      )}
+                          </div>
+                        )}
+                      </td>
                     </tr>
                   ))
                 )}
@@ -470,35 +570,42 @@ export function PurchasesView({
                             ) : (
                               <span className="text-[var(--pg-muted)]">Settled</span>
                             )}
-                            {userRole === 'admin' &&
-                              (confirmDeleteSupplierId === s.id ? (
-                                <div className="inline-flex items-center gap-1">
-                                  <button
-                                    type="button"
-                                    disabled={deletingSupplierId === s.id}
-                                    onClick={() => handleDeleteSupplier(s.id)}
-                                    className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
-                                  >
-                                    {deletingSupplierId === s.id ? '...' : 'Confirm'}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteSupplierId(null)}
-                                    className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
-                                  >
-                                    No
-                                  </button>
-                                </div>
-                              ) : (
+                            <button
+                              type="button"
+                              onClick={() => openEditSupplierModal(s)}
+                              aria-label={`Edit supplier ${s.name}`}
+                              className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border)] text-[var(--pg-text-2)] hover:text-[var(--pg-text)]"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            {confirmDeleteSupplierId === s.id ? (
+                              <div className="inline-flex items-center gap-1">
                                 <button
                                   type="button"
-                                  onClick={() => setConfirmDeleteSupplierId(s.id)}
-                                  aria-label={`Delete supplier ${s.name}`}
-                                  className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-[var(--pg-muted)] hover:text-[var(--pg-danger)]"
+                                  disabled={deletingSupplierId === s.id}
+                                  onClick={() => handleDeleteSupplier(s.id)}
+                                  className="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold"
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  {deletingSupplierId === s.id ? '...' : 'Confirm'}
                                 </button>
-                              ))}
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteSupplierId(null)}
+                                  className="px-1.5 py-1 rounded bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[11px] text-[var(--pg-muted)]"
+                                >
+                                  No
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteSupplierId(s.id)}
+                                aria-label={`Delete supplier ${s.name}`}
+                                className="p-1.5 rounded-md bg-[var(--pg-surface-alt)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-[var(--pg-muted)] hover:text-[var(--pg-danger)]"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -511,25 +618,28 @@ export function PurchasesView({
         </div>
       )}
 
-      {/* Add Supplier Modal */}
+      {/* Add / Edit Supplier Modal */}
       {showSupplierModal && (
         <div
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Add Supplier"
+          aria-label={editingSupplier ? 'Edit Supplier' : 'Add Supplier'}
         >
           <form
-            onSubmit={handleCreateSupplier}
+            onSubmit={handleSaveSupplier}
             className="w-full max-w-lg bg-[var(--pg-surface)] border border-[var(--pg-border)] rounded-xl p-6 space-y-3.5 text-xs shadow-xl"
           >
             <div className="flex items-center justify-between pb-2 border-b border-[var(--pg-border)]">
               <h2 className="font-display text-base font-semibold text-[var(--pg-text)]">
-                Add Supplement Supplier
+                {editingSupplier ? 'Edit Supplement Supplier' : 'Add Supplement Supplier'}
               </h2>
               <button
                 type="button"
-                onClick={() => setShowSupplierModal(false)}
+                onClick={() => {
+                  setShowSupplierModal(false);
+                  setEditingSupplier(null);
+                }}
                 aria-label="Close supplier modal"
               >
                 <X className="w-4 h-4 text-[var(--pg-muted)] hover:text-[var(--pg-text)]" />
@@ -609,7 +719,10 @@ export function PurchasesView({
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setShowSupplierModal(false)}
+                onClick={() => {
+                  setShowSupplierModal(false);
+                  setEditingSupplier(null);
+                }}
                 className="px-4 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text-2)]"
               >
                 Cancel
@@ -619,39 +732,48 @@ export function PurchasesView({
                 disabled={savingSup}
                 className="px-4 py-2 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] text-[var(--pg-accent-fg)] font-semibold"
               >
-                {savingSup ? 'Saving...' : 'Save Supplier'}
+                {savingSup
+                  ? 'Saving...'
+                  : editingSupplier
+                    ? 'Save Changes'
+                    : 'Save Supplier'}
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* Record Stock Purchase Modal */}
+      {/* Record / Edit Stock Purchase Modal */}
       {showPurchaseModal && (
         <div
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
           role="dialog"
           aria-modal="true"
-          aria-label="Record Stock Purchase"
+          aria-label={editingPurchase ? `Edit Purchase ${editingPurchase.purchaseNumber}` : 'Record Stock Purchase'}
         >
           <form
-            onSubmit={handleCreatePurchase}
+            onSubmit={handleSavePurchase}
             className="w-full max-w-3xl bg-[var(--pg-surface)] border border-[var(--pg-border)] rounded-xl p-6 space-y-4 text-xs my-auto shadow-xl"
           >
             <div className="flex items-center justify-between pb-2 border-b border-[var(--pg-border)]">
               <h2 className="font-display text-base font-semibold text-[var(--pg-text)]">
-                Record Product Purchase (Auto-Updates Stock)
+                {editingPurchase
+                  ? `Edit Purchase · ${editingPurchase.purchaseNumber}`
+                  : 'Record Product Purchase (Auto-Updates Stock)'}
               </h2>
               <button
                 type="button"
-                onClick={() => setShowPurchaseModal(false)}
+                onClick={() => {
+                  setShowPurchaseModal(false);
+                  setEditingPurchase(null);
+                }}
                 aria-label="Close purchase modal"
               >
                 <X className="w-4 h-4 text-[var(--pg-muted)] hover:text-[var(--pg-text)]" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
                 <label htmlFor="po-sup" className="block text-[var(--pg-text-2)] mb-1">
                   Supplier
@@ -668,6 +790,21 @@ export function PurchasesView({
                       {s.name}
                     </option>
                   ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="po-type" className="block text-[var(--pg-text-2)] mb-1">
+                  Entry Type
+                </label>
+                <select
+                  id="po-type"
+                  value={poEntryType}
+                  onChange={(e) => setPoEntryType(e.target.value as PurchaseEntryType)}
+                  className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text)]"
+                >
+                  <option value="paid">Paid Purchase</option>
+                  <option value="opening">Opening Stock</option>
+                  <option value="free">Free / Promotional</option>
                 </select>
               </div>
               <div>
@@ -840,7 +977,10 @@ export function PurchasesView({
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setShowPurchaseModal(false)}
+                onClick={() => {
+                  setShowPurchaseModal(false);
+                  setEditingPurchase(null);
+                }}
                 className="px-4 py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-[var(--pg-text-2)]"
               >
                 Cancel
@@ -850,7 +990,11 @@ export function PurchasesView({
                 disabled={savingPo}
                 className="px-4 py-2 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] text-[var(--pg-accent-fg)] font-semibold"
               >
-                {savingPo ? 'Saving...' : 'Save Purchase & Update Stock'}
+                {savingPo
+                  ? 'Saving...'
+                  : editingPurchase
+                    ? 'Save Purchase Changes'
+                    : 'Save Purchase & Update Stock'}
               </button>
             </div>
           </form>

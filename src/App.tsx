@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { signOut } from 'firebase/auth';
 import {
   BarChart3,
   Boxes,
   FileBarChart2,
+  Handshake,
   Info,
+  Lock,
   LogOut,
   Menu,
   ReceiptIndianRupee,
@@ -23,11 +25,21 @@ import type {
   DashboardData,
   Expense,
   Invoice,
+  PartnerLedgerSummary,
   Product,
   Purchase,
+  StoreActor,
   Supplier,
 } from './types/store';
-import { apiFetch, getAuthToken, setAuthToken } from './utils/api';
+import {
+  apiFetch,
+  getActiveActor,
+  getAuthToken,
+  getPinLockConfig,
+  setActiveActor,
+  setAuthToken,
+  STORE_ACTORS,
+} from './utils/api';
 import { applyTheme, getSavedTheme, type ThemeId } from './utils/theme';
 import { AboutView } from './components/AboutView';
 import { AuthGate } from './components/AuthGate';
@@ -35,7 +47,9 @@ import { BrandLogoImage } from './components/BrandMark';
 import { CustomersView } from './components/CustomersView';
 import { DashboardView } from './components/DashboardView';
 import { ExpensesView } from './components/ExpensesView';
+import { InvoiceEditModal } from './components/InvoiceEditModal';
 import { InvoiceReceiptModal } from './components/InvoiceReceiptModal';
+import { PartnersSetupView } from './components/PartnersSetupView';
 import { PosBillingView } from './components/PosBillingView';
 import { ProductsView } from './components/ProductsView';
 import { PurchasesView } from './components/PurchasesView';
@@ -49,6 +63,7 @@ const NAV_ITEMS: Array<{ key: AppTab; label: string; icon: typeof BarChart3 }> =
   { key: 'customers', label: 'Customers', icon: Users },
   { key: 'purchases', label: 'Purchases', icon: Truck },
   { key: 'expenses', label: 'Expenses', icon: Wallet },
+  { key: 'partners', label: 'Partners & Setup', icon: Handshake },
   { key: 'reports', label: 'Reports', icon: FileBarChart2 },
   { key: 'about', label: 'About', icon: Info },
 ];
@@ -60,6 +75,11 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeActor, setActiveActorState] = useState<StoreActor>(() => getActiveActor());
+  const [pinLockEnabled, setPinLockEnabled] = useState<boolean>(() => getPinLockConfig().enabled);
+  const [pinLocked, setPinLocked] = useState<boolean>(() => getPinLockConfig().enabled);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState<string | null>(null);
 
   // Store state backed by Cloud SQL PostgreSQL
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
@@ -69,11 +89,30 @@ export default function App() {
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [capitalEntries, setCapitalEntries] = useState<CapitalEntry[]>([]);
+  const [partnerLedger, setPartnerLedger] = useState<PartnerLedgerSummary | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
 
   const [inspectedInvoice, setInspectedInvoice] = useState<Invoice | null>(null);
+  const [editingInvoiceId, setEditingInvoiceId] = useState<number | null>(null);
+
+  const handleActorChange = useCallback((next: StoreActor) => {
+    setActiveActor(next);
+    setActiveActorState(next);
+  }, []);
+
+  function handleUnlockPin(e: FormEvent) {
+    e.preventDefault();
+    const cfg = getPinLockConfig();
+    if (pinInput.trim() === cfg.pin) {
+      setPinLocked(false);
+      setPinInput('');
+      setPinError(null);
+    } else {
+      setPinError('Incorrect store PIN.');
+    }
+  }
 
   useEffect(() => {
     applyTheme(theme);
@@ -120,7 +159,7 @@ export default function App() {
     setLoadingData(true);
     setDataError(null);
     try {
-      const [dash, prods, custs, sups, purchs, exps, caps, invs] = await Promise.all([
+      const [dash, prods, custs, sups, purchs, exps, caps, pLedger, invs] = await Promise.all([
         apiFetch<DashboardData>('/api/dashboard'),
         apiFetch<Product[]>('/api/products'),
         apiFetch<Customer[]>('/api/customers'),
@@ -128,6 +167,7 @@ export default function App() {
         apiFetch<Purchase[]>('/api/purchases'),
         apiFetch<Expense[]>('/api/expenses'),
         apiFetch<CapitalEntry[]>('/api/capital'),
+        apiFetch<PartnerLedgerSummary>('/api/partner-ledger'),
         apiFetch<Invoice[]>('/api/invoices?limit=1000'),
       ]);
       setDashboard(dash);
@@ -137,6 +177,7 @@ export default function App() {
       setPurchases(purchs);
       setExpenses(exps);
       setCapitalEntries(caps);
+      setPartnerLedger(pLedger);
       setInvoices(invs);
     } catch (err) {
       setDataError(
@@ -200,8 +241,74 @@ export default function App() {
         onAuthenticated={(user) => {
           setCurrentUser(user);
           setActiveTab('dashboard');
+          setPinLocked(false);
         }}
       />
+    );
+  }
+
+  if (pinLocked && pinLockEnabled) {
+    return (
+      <div className="min-h-screen bg-[var(--pg-bg)] text-[var(--pg-text)] flex items-center justify-center p-4">
+        <form
+          onSubmit={handleUnlockPin}
+          className="w-full max-w-sm bg-[var(--pg-surface)] border border-[var(--pg-border)] rounded-xl p-6 space-y-4 shadow-xl"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-[var(--pg-accent-soft)] flex items-center justify-center text-[var(--pg-accent-text)]">
+              <Lock className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="font-display text-base font-bold text-[var(--pg-text)]">
+                Store Screen Locked
+              </h1>
+              <p className="text-xs text-[var(--pg-muted)]">
+                Signed in as {currentUser.name}
+              </p>
+            </div>
+          </div>
+
+          {pinError && (
+            <div
+              role="alert"
+              className="px-3 py-2 rounded-lg bg-[var(--pg-alert-bg)] border border-[var(--pg-alert-border)] text-[var(--pg-alert-text)] text-xs"
+            >
+              {pinError}
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="unlock-pin" className="block text-xs text-[var(--pg-text-2)] mb-1">
+              Enter Store PIN
+            </label>
+            <input
+              id="unlock-pin"
+              type="password"
+              inputMode="numeric"
+              autoFocus
+              required
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value)}
+              placeholder="••••"
+              className="w-full px-3 py-2.5 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] font-mono text-center text-lg tracking-widest text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="w-full py-2.5 rounded-lg bg-[var(--pg-accent)] hover:bg-[var(--pg-accent-hover)] text-[var(--pg-accent-fg)] text-xs font-semibold"
+          >
+            Unlock Store
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full py-2 rounded-lg bg-[var(--pg-surface-alt)] border border-[var(--pg-border)] text-xs text-[var(--pg-muted)] hover:text-[var(--pg-text)]"
+          >
+            Logout Instead
+          </button>
+        </form>
+      </div>
     );
   }
 
@@ -333,6 +440,24 @@ export default function App() {
             })}
           </div>
 
+          <div className="pt-2 border-t border-[var(--pg-border)] space-y-2">
+            <label htmlFor="mob-actor" className="block text-[11px] font-medium text-[var(--pg-muted)]">
+              Active Partner / Billing Staff
+            </label>
+            <select
+              id="mob-actor"
+              value={activeActor}
+              onChange={(e) => handleActorChange(e.target.value as StoreActor)}
+              className="w-full px-3 py-2 rounded-lg bg-[var(--pg-surface)] border border-[var(--pg-border)] text-xs text-[var(--pg-text)]"
+            >
+              {STORE_ACTORS.map((actor) => (
+                <option key={actor} value={actor}>
+                  {actor}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="pt-2 border-t border-[var(--pg-border)]">
             <ThemeSwitcher theme={theme} onChange={handleThemeChange} />
           </div>
@@ -355,7 +480,7 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="no-print flex-1 lg:pl-64 min-w-0">
-        <div className="hidden lg:flex items-center justify-between px-8 py-3 border-b border-[var(--pg-border)] bg-[var(--pg-sidebar)]/60">
+        <div className="hidden lg:flex items-center justify-between px-8 py-3 border-b border-[var(--pg-border)] bg-[var(--pg-sidebar)]/60 gap-4">
           <div className="text-xs text-[var(--pg-muted)]">
             Signed in as{' '}
             <span className="font-semibold text-[var(--pg-text)]">{currentUser.name}</span>
@@ -363,14 +488,43 @@ export default function App() {
               {currentUser.role}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="px-3 py-1.5 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-xs font-medium text-[var(--pg-text-2)] hover:text-[var(--pg-danger)] flex items-center gap-1.5 transition-colors"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            Logout / Switch Login
-          </button>
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 text-xs">
+              <label htmlFor="desktop-actor" className="text-[var(--pg-muted)] whitespace-nowrap">
+                Acting Partner:
+              </label>
+              <select
+                id="desktop-actor"
+                value={activeActor}
+                onChange={(e) => handleActorChange(e.target.value as StoreActor)}
+                className="px-2.5 py-1.5 rounded-lg bg-[var(--pg-surface)] border border-[var(--pg-border)] text-xs font-medium text-[var(--pg-text)] focus:outline-none focus:border-[var(--pg-accent)]"
+              >
+                {STORE_ACTORS.map((actor) => (
+                  <option key={actor} value={actor}>
+                    {actor}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {pinLockEnabled && (
+              <button
+                type="button"
+                onClick={() => setPinLocked(true)}
+                className="px-3 py-1.5 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-hover)] border border-[var(--pg-border)] text-xs font-medium text-[var(--pg-text-2)] flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <Lock className="w-3.5 h-3.5 text-[var(--pg-accent-text)]" />
+                Lock
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="px-3 py-1.5 rounded-lg bg-[var(--pg-surface)] hover:bg-[var(--pg-alert-bg)] border border-[var(--pg-border)] text-xs font-medium text-[var(--pg-text-2)] hover:text-[var(--pg-danger)] flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Logout / Switch Login
+            </button>
+          </div>
         </div>
         <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
           {dataError && (
@@ -396,6 +550,7 @@ export default function App() {
               userRole={currentUser.role}
               onNavigate={setActiveTab}
               onInspectInvoice={handleInspectInvoice}
+              onEditInvoice={(id) => setEditingInvoiceId(id)}
               onRefresh={refreshAllStoreData}
             />
           )}
@@ -412,6 +567,7 @@ export default function App() {
               }}
               onCustomerCreated={() => refreshAllStoreData()}
               onInspectInvoice={handleInspectInvoice}
+              onEditInvoice={(id) => setEditingInvoiceId(id)}
               onRefresh={refreshAllStoreData}
             />
           )}
@@ -430,6 +586,7 @@ export default function App() {
               userRole={currentUser.role}
               onRefresh={refreshAllStoreData}
               onInspectInvoice={handleInspectInvoice}
+              onEditInvoice={(id) => setEditingInvoiceId(id)}
             />
           )}
 
@@ -453,12 +610,28 @@ export default function App() {
             />
           )}
 
+          {activeTab === 'partners' && (
+            <PartnersSetupView
+              partnerLedger={partnerLedger}
+              userRole={currentUser.role}
+              onRefresh={refreshAllStoreData}
+            />
+          )}
+
           {activeTab === 'reports' && (
             <ReportsView
               userRole={currentUser.role}
               invoices={invoices}
+              products={products}
+              customers={customers}
+              purchases={purchases}
+              expenses={expenses}
+              suppliers={suppliers}
+              partnerLedger={partnerLedger}
               onInspectInvoice={handleInspectInvoice}
+              onEditInvoice={(id) => setEditingInvoiceId(id)}
               onRefresh={refreshAllStoreData}
+              onPinConfigChanged={(enabled) => setPinLockEnabled(enabled)}
             />
           )}
 
@@ -473,8 +646,27 @@ export default function App() {
           invoice={inspectedInvoice}
           userRole={currentUser.role}
           onClose={() => setInspectedInvoice(null)}
+          onEdit={() => {
+            const id = inspectedInvoice.id;
+            setInspectedInvoice(null);
+            setEditingInvoiceId(id);
+          }}
           onDeleted={() => {
             setInspectedInvoice(null);
+            refreshAllStoreData();
+          }}
+        />
+      )}
+
+      {editingInvoiceId !== null && (
+        <InvoiceEditModal
+          invoiceId={editingInvoiceId}
+          products={products}
+          customers={customers}
+          onClose={() => setEditingInvoiceId(null)}
+          onSaved={(updated) => {
+            setEditingInvoiceId(null);
+            setInspectedInvoice(updated);
             refreshAllStoreData();
           }}
         />

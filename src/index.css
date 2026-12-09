@@ -149,4 +149,12 @@
     border: none !important;
     box-shadow: none !important;
   }
+  .print-thermal-80mm {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
 }

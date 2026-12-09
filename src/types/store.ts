@@ -1,5 +1,11 @@
 export type UserRole = 'admin' | 'staff';
 
+export type StorePartner = 'Dharmendra' | 'Abhinash' | 'Aman' | 'Bicky';
+export type StoreActor = 'Aman Sai' | 'Bicky' | 'Dharmendra' | 'Abhinash';
+export type CustomerType = 'Retail' | 'Gym Trainer';
+export type ItemTag = 'normal' | 'foc' | 'return' | 'damage';
+export type PurchaseEntryType = 'paid' | 'opening' | 'free';
+
 export interface AuthUser {
   id: number;
   uid: string;
@@ -37,6 +43,9 @@ export interface Product {
   createdAt: string;
   updatedAt: string;
   alerts: ProductAlerts;
+  totalPurchasedQty?: number;
+  totalSoldQty?: number;
+  stockValue?: number;
 }
 
 export interface Customer {
@@ -44,6 +53,7 @@ export interface Customer {
   name: string;
   mobile: string;
   address: string;
+  customerType?: CustomerType | string;
   totalPurchases: string;
   outstandingBalance: string;
   createdAt: string;
@@ -72,6 +82,7 @@ export interface InvoiceItem {
   taxableAmount: string;
   taxAmount: string;
   lineTotal: string;
+  itemTag?: ItemTag | string;
 }
 
 export interface Invoice {
@@ -81,6 +92,7 @@ export interface Invoice {
   customerName: string;
   customerMobile: string;
   customerAddress?: string;
+  customerType?: CustomerType | string;
   gstType: 'CGST_SGST' | 'IGST';
   subtotal: string;
   discountAmount: string;
@@ -88,12 +100,16 @@ export interface Invoice {
   sgstAmount: string;
   igstAmount: string;
   totalTax: string;
+  roundOffAmount?: string;
   totalAmount: string;
   totalCost: string;
   paidAmount: string;
+  splitCashAmount?: string;
+  splitUpiAmount?: string;
   balanceDue: string;
   paymentMethod: string;
   createdByUid: string;
+  actorName?: string;
   createdAt: string;
   items?: InvoiceItem[];
 }
@@ -134,7 +150,9 @@ export interface Purchase {
   totalAmount: string;
   paidAmount: string;
   paymentStatus: string;
+  entryType?: PurchaseEntryType | string;
   notes: string;
+  actorName?: string;
   createdAt: string;
   items: PurchaseItem[];
 }
@@ -146,8 +164,10 @@ export interface Expense {
   amount: string;
   expenseDate: string;
   paymentMethod: string;
+  paidBy?: string;
   notes: string;
   createdByUid: string;
+  actorName?: string;
   createdAt: string;
 }
 
@@ -160,7 +180,64 @@ export interface CapitalEntry {
   entryDate: string;
   notes: string;
   createdByUid: string;
+  actorName?: string;
   createdAt: string;
+}
+
+export interface PartnerTransfer {
+  id: number;
+  fromPartner: string;
+  toPartner: string;
+  amount: string;
+  transferDate: string;
+  notes: string;
+  createdByUid: string;
+  actorName?: string;
+  createdAt: string;
+}
+
+export interface PartnerCapitalRow {
+  partnerName: StorePartner;
+  targetCapital: number;
+  securityDepositShare: number;
+  setupExpensesPaid: number;
+  cashMaterialPaid: number;
+  internalTransferNet: number;
+  netContributed: number;
+  pendingPayable: number;
+  notes: string;
+}
+
+export interface PartnerLedgerSummary {
+  rows: PartnerCapitalRow[];
+  totals: {
+    targetCapital: number;
+    securityDepositShare: number;
+    setupExpensesPaid: number;
+    cashMaterialPaid: number;
+    internalTransferNet: number;
+    netContributed: number;
+    pendingPayable: number;
+    setupAndSecurityTotal: number;
+  };
+  setupEntries: CapitalEntry[];
+  cashEntries: CapitalEntry[];
+  transfers: PartnerTransfer[];
+}
+
+export interface TopSellingProduct {
+  productName: string;
+  unitsSold: number;
+  revenue: number;
+  profit: number;
+}
+
+export interface MonthlySalesVsExpense {
+  month: string;
+  label: string;
+  sales: number;
+  expenses: number;
+  profit: number;
 }
 
 export interface DashboardData {
@@ -168,6 +245,11 @@ export interface DashboardData {
     todaySales: number;
     totalSales: number;
     collectedSales: number;
+    totalInvoices: number;
+    totalPurchasedQty: number;
+    totalSoldQty: number;
+    closingStockUnits: number;
+    closingStockValue: number;
     totalPurchases: number;
     totalPurchasesPaid: number;
     totalSupplierPayable: number;
@@ -180,12 +262,16 @@ export interface DashboardData {
     totalCashExpenses: number;
     netCapitalCashIn: number;
     setupInvestmentTotal: number;
+    pendingPartnerCapital: number;
+    totalPartnerTarget: number;
+    totalPartnerContributed: number;
     overallNetProfit: number;
     totalProducts: number;
     lowStockCount: number;
     expiryAlertCount: number;
     totalCustomers: number;
     totalCustomerCredit: number;
+    udhaarCustomersCount: number;
   };
   chartSeries: Array<{
     date: string;
@@ -193,6 +279,8 @@ export interface DashboardData {
     profit: number;
     expenses: number;
   }>;
+  monthlySeries: MonthlySalesVsExpense[];
+  topSellingProducts: TopSellingProduct[];
   categoryBreakdown: Array<{
     category: string;
     stockValue: number;
@@ -210,5 +298,6 @@ export type AppTab =
   | 'customers'
   | 'purchases'
   | 'expenses'
+  | 'partners'
   | 'reports'
   | 'about';

@@ -22,6 +22,7 @@ export interface BackupCustomerRow {
   name: string;
   mobile: string;
   address?: string;
+  customerType?: string;
   totalPurchases?: string | number;
   outstandingBalance?: string | number;
   createdAt?: string | Date;
@@ -44,6 +45,7 @@ export interface BackupInvoiceRow {
   customerName: string;
   customerMobile?: string;
   customerAddress?: string;
+  customerType?: string;
   gstType?: string;
   subtotal: string | number;
   discountAmount?: string | number;
@@ -51,12 +53,16 @@ export interface BackupInvoiceRow {
   sgstAmount?: string | number;
   igstAmount?: string | number;
   totalTax?: string | number;
+  roundOffAmount?: string | number;
   totalAmount: string | number;
   totalCost?: string | number;
   paidAmount: string | number;
+  splitCashAmount?: string | number;
+  splitUpiAmount?: string | number;
   balanceDue?: string | number;
   paymentMethod: string;
   createdByUid?: string;
+  actorName?: string;
   createdAt?: string | Date;
 }
 
@@ -73,6 +79,7 @@ export interface BackupInvoiceItemRow {
   taxableAmount: string | number;
   taxAmount: string | number;
   lineTotal: string | number;
+  itemTag?: string;
 }
 
 export interface BackupSupplierRow {
@@ -99,7 +106,9 @@ export interface BackupPurchaseRow {
   totalAmount: string | number;
   paidAmount?: string | number;
   paymentStatus?: string;
+  entryType?: string;
   notes?: string;
+  actorName?: string;
   createdAt?: string | Date;
 }
 
@@ -133,8 +142,10 @@ export interface BackupExpenseRow {
   amount: string | number;
   expenseDate: string;
   paymentMethod?: string;
+  paidBy?: string;
   notes?: string;
   createdByUid?: string;
+  actorName?: string;
   createdAt?: string | Date;
 }
 
@@ -147,6 +158,19 @@ export interface BackupCapitalEntryRow {
   entryDate: string;
   notes?: string;
   createdByUid?: string;
+  actorName?: string;
+  createdAt?: string | Date;
+}
+
+export interface BackupPartnerTransferRow {
+  id?: number;
+  fromPartner: string;
+  toPartner: string;
+  amount: string | number;
+  transferDate: string;
+  notes?: string;
+  createdByUid?: string;
+  actorName?: string;
   createdAt?: string | Date;
 }
 
@@ -162,6 +186,7 @@ export interface NormalizedBackupTables {
   supplierPayments: BackupSupplierPaymentRow[];
   expenses: BackupExpenseRow[];
   capitalEntries?: BackupCapitalEntryRow[];
+  partnerTransfers?: BackupPartnerTransferRow[];
 }
 
 export interface ValidatedBackupPayload {
@@ -180,6 +205,7 @@ export interface BackupRestoreResult {
   paymentsRestored: number;
   expensesRestored: number;
   capitalRestored?: number;
+  transfersRestored?: number;
   skippedDuplicates: number;
 }
 
@@ -204,6 +230,7 @@ const ALL_TABLE_KEYS = [
   'supplierPayments',
   'expenses',
   'capitalEntries',
+  'partnerTransfers',
 ] as const;
 
 export function parseAndValidateBackup(
@@ -258,6 +285,7 @@ export function parseAndValidateBackup(
     supplierPayments: (rawTables.supplierPayments as BackupSupplierPaymentRow[]) ?? [],
     expenses: (rawTables.expenses as BackupExpenseRow[]) ?? [],
     capitalEntries: (rawTables.capitalEntries as BackupCapitalEntryRow[]) ?? [],
+    partnerTransfers: (rawTables.partnerTransfers as BackupPartnerTransferRow[]) ?? [],
   };
 
   const totalRecords =
@@ -271,7 +299,8 @@ export function parseAndValidateBackup(
     tables.purchaseItems.length +
     tables.supplierPayments.length +
     tables.expenses.length +
-    (tables.capitalEntries?.length ?? 0);
+    (tables.capitalEntries?.length ?? 0) +
+    (tables.partnerTransfers?.length ?? 0);
 
   return {
     ok: true,

@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildWhatsAppInvoiceMessage,
+  buildWhatsAppUdhaarReminder,
   calculateAvailableBalance,
   calculateAvailableProfit,
   calculateAvailablePurchase,
   calculateCartTotals,
+  calculatePartnerSummary,
   calculateProfitSummary,
   formatInvoiceNumber,
   getRateBatchProductName,
@@ -235,6 +237,112 @@ test('calculateAvailableBalance reconciles sales, credit, capital, paid purchase
   });
   assert.equal(afterCollection, 10030);
 });
+
+test('calculateCartTotals handles FOC, Customer Return, Damage tags and Round-Off accurately', () => {
+  const result = calculateCartTotals(
+    [
+      {
+        productId: 1,
+        productName: 'Whey Isolate 2kg',
+        barcode: 'PG-1',
+        quantity: 1,
+        unitPrice: 4500.4,
+        purchasePrice: 3600,
+        gstRate: 0,
+        itemTag: 'normal',
+      },
+      {
+        productId: 2,
+        productName: 'PowerGain Shaker',
+        barcode: 'PG-2',
+        quantity: 1,
+        unitPrice: 250,
+        purchasePrice: 95,
+        gstRate: 0,
+        itemTag: 'foc',
+      },
+      {
+        productId: 3,
+        productName: 'Creatine 100g',
+        barcode: 'PG-3',
+        quantity: 1,
+        unitPrice: 500,
+        purchasePrice: 350,
+        gstRate: 0,
+        itemTag: 'return',
+      },
+      {
+        productId: 4,
+        productName: 'Damaged Bar',
+        barcode: 'PG-4',
+        quantity: 2,
+        unitPrice: 100,
+        purchasePrice: 60,
+        gstRate: 0,
+        itemTag: 'damage',
+      },
+    ],
+    0,
+    'flat',
+    'CGST_SGST',
+    true
+  );
+
+  // Normal 4500.40 + FOC 0 + Return -500 + Damage 0 = 4000.40 raw -> rounded to 4000 (roundOff -0.40)
+  assert.equal(result.grossSubtotal, 4000.4);
+  assert.equal(result.roundOffAmount, -0.4);
+  assert.equal(result.totalAmount, 4000);
+  // Total cost: 3600 (normal) + 95 (foc) - 350 (return back to stock) + 120 (damage) = 3465
+  assert.equal(result.totalCost, 3465);
+  assert.equal(result.items[1].lineTotal, 0);
+  assert.equal(result.items[2].lineTotal, -500);
+  assert.equal(result.items[3].lineTotal, 0);
+});
+
+test('calculatePartnerSummary computes 1/4 security deposit split, setup expenses, cash, transfers, and pending target', () => {
+  const summary = calculatePartnerSummary({
+    capitalEntries: [
+      { partnerName: 'Security D,A,B,A', entryType: 'setup_investment', amount: '25000' },
+      { partnerName: 'Dharmendra', entryType: 'setup_investment', amount: '28133' },
+      { partnerName: 'Aman', entryType: 'setup_investment', amount: '6000' },
+      { partnerName: 'Bicky', entryType: 'setup_investment', amount: '3500' },
+      { partnerName: 'Aman', entryType: 'cash_in', amount: '27750' },
+      { partnerName: 'Bicky', entryType: 'cash_in', amount: '30250' },
+      { partnerName: 'Abhinash', entryType: 'cash_in', amount: '25383' },
+      { partnerName: 'Dharmendra', entryType: 'cash_in', amount: '5620' },
+    ],
+    partnerTransfers: [
+      { fromPartner: 'Dharmendra', toPartner: 'Abhinash', amount: '1500' },
+    ],
+  });
+
+  // Security share = 25000 / 4 = 6250 each
+  // Dharmendra = 6250 + 28133 + 5620 + 1500 = 41503 -> pending 0
+  // Abhinash = 6250 + 0 + 25383 - 1500 = 30133 -> pending 9867
+  // Aman = 6250 + 6000 + 27750 = 40000 -> pending 0
+  // Bicky = 6250 + 3500 + 30250 = 40000 -> pending 0
+  const byName = new Map(summary.rows.map((r) => [r.partnerName, r]));
+  assert.equal(byName.get('Dharmendra')?.securityDepositShare, 6250);
+  assert.equal(byName.get('Dharmendra')?.netContributed, 41503);
+  assert.equal(byName.get('Dharmendra')?.pendingPayable, 0);
+  assert.equal(byName.get('Abhinash')?.netContributed, 30133);
+  assert.equal(byName.get('Abhinash')?.pendingPayable, 9867);
+  assert.equal(byName.get('Aman')?.pendingPayable, 0);
+  assert.equal(byName.get('Bicky')?.pendingPayable, 0);
+  assert.equal(summary.totals.setupAndSecurityTotal, 62633);
+  assert.equal(summary.totals.pendingPayable, 9867);
+});
+
+test('buildWhatsAppUdhaarReminder formats polite customer credit reminder with due amount', () => {
+  const msg = buildWhatsAppUdhaarReminder({
+    customerName: 'Rohan Sharma',
+    outstandingBalance: 1450,
+  });
+  assert.match(msg, /Rohan Sharma/);
+  assert.match(msg, /PowerGain Supplements Store/);
+  assert.match(msg, /1,450\.00/);
+});
+
 
 
 
